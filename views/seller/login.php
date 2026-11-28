@@ -5,8 +5,8 @@
     <form class="form mt" method="post" action="<?= e(url('/penjual/login')) ?>" data-single-submit novalidate>
         <?= csrf_field() ?>
         <div class="field">
-            <label for="email">Email</label>
-            <input id="email" name="email" type="text" required maxlength="190" autocomplete="email" value="<?= e(old('email')) ?>">
+            <label for="email">Nama</label>
+            <input id="email" name="email" type="text" required maxlength="190" autocomplete="username" value="<?= e(old('email')) ?>">
         </div>
         <div class="field">
             <label for="password">Password</label>
