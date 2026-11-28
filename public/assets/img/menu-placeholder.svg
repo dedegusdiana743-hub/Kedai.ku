@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Gambar menu">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6f4ec"/><stop offset="1" stop-color="#d9e0dc"/></linearGradient></defs>
+  <rect width="400" height="300" fill="url(#g)"/>
+  <circle cx="200" cy="140" r="64" fill="#1f7a4d" opacity="0.15"/>
+  <path d="M150 170 q50 -60 100 0 z" fill="#1f7a4d" opacity="0.4"/>
+  <text x="200" y="240" text-anchor="middle" font-family="system-ui,sans-serif" font-size="20" fill="#155435">Kedai.ku</text>
+</svg>
