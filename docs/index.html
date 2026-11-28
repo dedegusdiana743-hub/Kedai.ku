@@ -46,8 +46,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,
   <nav class="nav" aria-label="Navigasi utama">
     <a href="#/" data-nav="/">Beranda</a>
     <a href="#/keranjang" data-nav="/keranjang">Keranjang <span id="cartBadge"></span></a>
-    <a href="#/lacak" data-nav="/lacak">Lacak pesanan</a>
-    <a href="#/pesanan" data-nav="/pesanan">Pesanan saya</a>
   </nav>
 </div></header>
 
@@ -137,7 +135,7 @@ function statusLabel(s){return ({PENDING_PAYMENT:'Menunggu pembayaran',PENDING_C
    Router sederhana (hash) + render
    =========================================================================== */
 function route(){var h=location.hash.replace(/^#/,'');return h||'/';}
-function render(){var r=route();if(r==='/keranjang')renderCart();else if(r==='/checkout')renderCheckout();else if(r==='/lacak')renderTrack();else if(r==='/pesanan')renderOrders();else if(r.indexOf('/lacak/')===0)renderTrack(r.split('/lacak/')[1]);else if(r.indexOf('/order/')===0)renderOrder(r.split('/order/')[1]);else renderHome();cartBadge();renderFlash();}
+function render(){var r=route();if(r==='/keranjang')renderCart();else if(r==='/checkout')renderCart();else if(r==='/lacak')renderTrack();else if(r==='/pesanan')renderOrders();else if(r.indexOf('/lacak/')===0)renderTrack(r.split('/lacak/')[1]);else if(r.indexOf('/order/')===0)renderOrder(r.split('/order/')[1]);else renderHome();cartBadge();renderFlash();}
 
 function renderHome(){
  var menu=loadMenu(),cart=loadCart();
@@ -191,7 +189,17 @@ function renderCart(){
  if(!items.length){html+='<div class="card empty"><strong>Keranjang kosong</strong><span>Belum ada menu yang ditambahkan.</span><div class="mt"><a class="btn btn-primary" href="#/">Pilih menu</a></div></div>';}
  else{html+='<div class="grid"><div class="table-wrapper"><table class="table-stack"><thead><tr><th>Menu</th><th>Harga</th><th>Jumlah</th><th>Subtotal</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
    '<div class="card card-pad"><table><tbody><tr><td>Subtotal</td><td class="bold">'+rp(totals.subtotal)+'</td></tr><tr><td>Ongkir antar</td><td>'+rp(totals.shipping_fee)+'</td></tr><tr><td>Pajak ('+totals.tax_rate+'%)</td><td>'+rp(totals.tax_amount)+'</td></tr><tr><td class="bold">Total</td><td class="bold" style="color:var(--brand)">'+rp(totals.total)+'</td></tr></tbody></table>'+
-   '<div class="mt row"><a class="btn btn-secondary" href="#/">Lanjut belanja</a><a class="btn btn-primary" href="#/checkout">Checkout</a><button class="btn btn-danger" type="button" id="clearCart">Kosongkan</button></div></div></div>';}
+   '<div class="mt row"><a class="btn btn-secondary" href="#/">Lanjut belanja</a><button class="btn btn-danger" type="button" id="clearCart">Kosongkan</button></div></div>'+
+   /* ---- CHECKOUT (CO) lengkap di dalam Keranjang ---- */
+   '<form class="card card-pad form mt" id="checkoutForm" novalidate aria-label="Checkout di keranjang"><h2>Checkout / Pesan Sekarang</h2>'+
+     '<div class="grid grid-2">'+
+       '<div class="field"><label for="name">Nama pemesan <span aria-hidden="true">*</span></label><input id="name" name="name" type="text" required minlength="2" maxlength="120" autocomplete="name"></div>'+
+       '<div class="field"><label for="table_number">Nomor meja</label><input id="table_number" name="table_number" type="text" maxlength="20" inputmode="numeric" placeholder="mis. 1"></div>'+
+     '</div>'+
+     '<div class="field"><label for="notes">Catatan</label><textarea id="notes" name="notes" maxlength="500"></textarea></div>'+
+     '<table class="small"><tbody><tr><td>Subtotal</td><td class="bold">'+rp(totals.subtotal)+'</td></tr><tr><td>Pajak ('+totals.tax_rate+'%)</td><td>'+rp(totals.tax_amount)+'</td></tr><tr><td class="bold">Total</td><td class="bold" style="color:var(--brand)">'+rp(totals.total)+'</td></tr></tbody></table>'+
+     '<button class="btn btn-primary btn-block" type="submit" id="placeOrder">Checkout / Pesan Sekarang</button><p class="muted small center">Stok berkurang otomatis. Struk konfirmasi muncul langsung; tidak menunggu konfirmasi penjual.</p></form>'+
+   '</div>';}
  app.innerHTML='<div class="container">'+html+'</div>';wire();renderFlash();
 }
 
@@ -210,13 +218,13 @@ function renderCheckout(){
 }
 
 function placeOrder(){
- var name=(document.getElementById('name').value||'').trim();var phone=(document.getElementById('phone').value||'').trim();
- var delivery=document.getElementById('delivery_type').value;var address=(document.getElementById('address').value||'').trim();var notes=(document.getElementById('notes').value||'').trim();
+ var nameEl=document.getElementById('name');var tableEl=document.getElementById('table_number');var notesEl=document.getElementById('notes');
+ var name=nameEl?(nameEl.value||'').trim():'';
+ var table=(tableEl&&tableEl.value||'').trim();
+ var notes=(notesEl&&notesEl.value||'').trim();
  var errors=[];
- if(name.length<2||name.length>120)errors.push('Nama harus 2–120 karakter.');
- if(!/^[0-9+() .-]{8,30}$/.test(phone))errors.push('Nomor WhatsApp tidak valid.');
- if(['PICKUP','DELIVERY'].indexOf(delivery)<0)errors.push('Metode pengiriman tidak valid.');
- if(delivery==='DELIVERY'&&(address.length<8||address.length>500))errors.push('Alamat wajib diisi (minimal 8 karakter).');
+ if(name.length<2||name.length>120)errors.push('Nama pemesan harus 2-120 karakter.');
+ if(table.length>20)errors.push('Nomor meja maksimal 20 karakter.');
  if(notes.length>500)errors.push('Catatan maksimal 500 karakter.');
  var items=cartItems();if(!items.length){errors.push('Keranjang kosong.');}
  /* validasi stok sebelum checkout */
@@ -224,13 +232,13 @@ function placeOrder(){
  items.forEach(function(i){var m=menu.filter(function(x){return x.id===i.id;})[0];if(m&&m.stock!=null&&(Number(m.stock)||0)<i.quantity)errors.push('Stok '+m.name+' tidak mencukupi.');});
  if(errors.length){flash('error',errors.join(' '));return;}
 
- var totals=computeTotals(items,{shipping_fee:0,tax_rate:10},delivery);
+ var totals=computeTotals(items,{shipping_fee:0,tax_rate:10},'PICKUP');
  var orderId=uid();var tok=token();
- var order={id:orderId,order_number:orderId,seller_name:'Kedai.ku',customer_name:name,phone:phone,delivery_type:delivery,address:delivery==='DELIVERY'?address:null,notes:notes||null,
+ var order={id:orderId,order_number:orderId,seller_name:'Kedai.ku',customer_name:name,nomor_meja:table,table_number:table,notes:notes||null,
    subtotal:totals.subtotal,shipping_fee:totals.shipping_fee,tax_rate:totals.tax_rate,tax_amount:totals.tax_amount,total:totals.total,
    payment_method:'COD',payment_status:'PENDING',status:'COMPLETED',tracking_token:tok,created_at:new Date().toISOString(),
    items:items.map(function(i){return {name_snapshot:i.name,unit_price:i.price,quantity:i.quantity,line_total:i.price*i.quantity,menu_item_id:i.id};}),
-   events:[{from_status:null,to_status:'COMPLETED',note:'Pesanan dibuat oleh pelanggan � langsung diproses, tanpa menunggu konfirmasi',created_at:new Date().toISOString()}]};
+   events:[{from_status:null,to_status:'COMPLETED',note:'Pesanan dibuat oleh pelanggan � langsung diproses, tanpa menunggu konfirmasi',created_at:new Date().toISOString()}]};
 
  /* pengurangan stok otomatis */
  var m=loadMenu();items.forEach(function(i){m.forEach(function(x){if(x.id===i.id&&x.stock!=null){x.stock=Math.max(0,(Number(x.stock)||0)-i.quantity);if(x.stock<1)x.is_available=0;}});});saveMenu(m);
@@ -242,13 +250,20 @@ function placeOrder(){
 function findOrder(id,tok){var orders=loadOrders();for(var i=0;i<orders.length;i++){var o=orders[i];if(o.order_number===id||o.id===id||(tok&&o.tracking_token===tok))return o;}return null;}
 
 function renderOrder(id){
- var order=findOrder(id);var html='<section class="page-header"><h1>Pesanan berhasil</h1><p class="muted">Terima kasih! Pantau statusnya kapan saja.</p></section><div id="flash"></div>';
+ var order=findOrder(id);var html='<section class="page-header"><h1>Struk konfirmasi pesanan</h1><p class="muted">Terima kasih! Pesanan langsung diproses; stok sudah berkurang.</p></section><div id="flash"></div>';
  if(!order){app.innerHTML='<div class="container"><div class="card empty"><strong>Pesanan tidak ditemukan</strong></div></div>';return;}
  html+='<section class="card card-pad" style="max-width:640px;margin-inline:auto"><div class="badge badge-success">Pesanan berhasil</div>'+
-  '<table style="text-align:left;margin-top:1rem"><tbody><tr><td>Nomor pesanan</td><td class="bold">'+esc(order.order_number)+'</td></tr><tr><td>Nama</td><td>'+esc(order.customer_name)+'</td></tr><tr><td>Total</td><td class="bold" style="color:var(--brand)">'+rp(order.total)+'</td></tr><tr><td>Pembayaran</td><td>'+esc(order.payment_method)+' · '+esc(order.payment_status)+'</td></tr><tr><td>Status</td><td>'+esc(statusLabel(order.status))+'</td></tr></tbody></table>'+
-  '<p class="alert alert-info" role="status" style="margin-top:1rem">Simpan nomor & token untuk melacak. Token bersifat rahasia.</p>'+
-  '<p class="muted small mt">Token lacak: <code>'+esc(order.tracking_token)+'</code></p>'+
-  '<div class="row" style="justify-content:center"><a class="btn btn-primary" href="#/lacak/'+encodeURIComponent(order.tracking_token)+'">Lacak pesanan</a><a class="btn btn-secondary" href="#/">Pesan lagi</a></div></section>'+orderDetail(order);
+  '<table style="text-align:left;margin-top:1rem"><tbody>'+
+   '<tr><td>Nomor pesanan</td><td class="bold">'+esc(order.order_number)+'</td></tr>'+
+   '<tr><td>Nama pemesan</td><td>'+esc(order.customer_name)+'</td></tr>'+
+   '<tr><td>Nomor meja</td><td>'+esc(order.nomor_meja||order.table_number||'-')+'</td></tr>'+
+   '<tr><td>Status</td><td>'+esc(statusLabel(order.status))+'</td></tr>'+
+   '<tr><td>Subtotal</td><td>'+rp(order.subtotal)+'</td></tr>'+
+   '<tr><td>Pajak ('+order.tax_rate+'%)</td><td>'+rp(order.tax_amount)+'</td></tr>'+
+   '<tr><td class="bold">Total</td><td class="bold" style="color:var(--brand)">'+rp(order.total)+'</td></tr>'+
+   '<tr><td>Pembayaran</td><td>'+esc(order.payment_method)+' · '+esc(order.payment_status)+'</td></tr>'+
+  '</tbody></table>'+
+  '<div class="row" style="justify-content:center"><a class="btn btn-secondary" href="#/">Pesan lagi</a></div></section>'+orderDetail(order);
  app.innerHTML='<div class="container">'+html+'</div>';wire();renderFlash();
 }
 
