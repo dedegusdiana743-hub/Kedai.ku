@@ -228,9 +228,9 @@ function placeOrder(){
  var orderId=uid();var tok=token();
  var order={id:orderId,order_number:orderId,seller_name:'Kedai.ku',customer_name:name,phone:phone,delivery_type:delivery,address:delivery==='DELIVERY'?address:null,notes:notes||null,
    subtotal:totals.subtotal,shipping_fee:totals.shipping_fee,tax_rate:totals.tax_rate,tax_amount:totals.tax_amount,total:totals.total,
-   payment_method:'COD',payment_status:'PENDING',status:'PENDING_CONFIRMATION',tracking_token:tok,created_at:new Date().toISOString(),
+   payment_method:'COD',payment_status:'PENDING',status:'COMPLETED',tracking_token:tok,created_at:new Date().toISOString(),
    items:items.map(function(i){return {name_snapshot:i.name,unit_price:i.price,quantity:i.quantity,line_total:i.price*i.quantity,menu_item_id:i.id};}),
-   events:[{from_status:null,to_status:'PENDING_CONFIRMATION',note:'Pesanan dibuat oleh pelanggan',created_at:new Date().toISOString()}]};
+   events:[{from_status:null,to_status:'COMPLETED',note:'Pesanan dibuat oleh pelanggan — langsung diproses, tanpa menunggu konfirmasi',created_at:new Date().toISOString()}]};
 
  /* pengurangan stok otomatis */
  var m=loadMenu();items.forEach(function(i){m.forEach(function(x){if(x.id===i.id&&x.stock!=null){x.stock=Math.max(0,(Number(x.stock)||0)-i.quantity);if(x.stock<1)x.is_available=0;}});});saveMenu(m);

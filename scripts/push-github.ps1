@@ -1,10 +1,12 @@
-# Kedai.ku — push manual ke GitHub TANPA token tambahan & konfirmasi instan Y/N.
+# Kedai.ku — push manual ke GitHub TANPA token tambahan.
+# Default: TANPA konfirmasi (langsung push). Pakai -Confirm untuk KONFIR; Y/N.
 # Tidak membaca/meminta/memuat GitHub token; auth diserahkan ke git credential.helper (manager/store/SSH).
-# Remote GitHub Pages/app: https://github.com/dedegusdiana743-hub/Kedai.ku (branch main).
+# Remote: https://github.com/dedegusdiana743-hub/Kedai.ku (branch main).
 param(
   [string]$Message = "chore: update Kedai.ku",
   [string]$Remote = "origin",
-  [string]$Branch = "main"
+  [string]$Branch = "main",
+  [switch]$Confirm
 )
 
 $ErrorActionPreference = 'Stop'
@@ -14,10 +16,12 @@ Write-Host "Kedai.ku -> $Remote/$Branch (tanpa token tambahan; pakai git credent
 Write-Host "File .env/.env.* (kecuali .env.example) TIDAK ikut commit (.gitignore)."
 Write-Host ""
 
-$answer = Read-Host "KONFIR; Y/N"
-if ($answer -notmatch '^(y|Y|ya|YA|Ya|YES|yes)$') {
-  Write-Host "Dibatalkan."
-  exit 0
+if ($Confirm) {
+  $answer = Read-Host "KONFIR; Y/N"
+  if ($answer -notmatch '^(y|Y|ya|YA|Ya|YES|yes)$') {
+    Write-Host "Dibatalkan."
+    exit 0
+  }
 }
 
 git add -A
