@@ -14,7 +14,7 @@ Write-Host "Kedai.ku -> $Remote/$Branch (tanpa token tambahan; pakai git credent
 Write-Host "File .env/.env.* (kecuali .env.example) TIDAK ikut commit (.gitignore)."
 Write-Host ""
 
-$answer = Read-Host "KONFIR (Y/N)"
+$answer = Read-Host "KONFIR; Y/N"
 if ($answer -notmatch '^(y|Y|ya|YA|Ya|YES|yes)$') {
   Write-Host "Dibatalkan."
   exit 0
