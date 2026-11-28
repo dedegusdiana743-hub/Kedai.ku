@@ -191,14 +191,11 @@ function renderCart(){
    '<div class="card card-pad"><table><tbody><tr><td>Subtotal</td><td class="bold">'+rp(totals.subtotal)+'</td></tr><tr><td>Ongkir antar</td><td>'+rp(totals.shipping_fee)+'</td></tr><tr><td>Pajak ('+totals.tax_rate+'%)</td><td>'+rp(totals.tax_amount)+'</td></tr><tr><td class="bold">Total</td><td class="bold" style="color:var(--brand)">'+rp(totals.total)+'</td></tr></tbody></table>'+
    '<div class="mt row"><a class="btn btn-secondary" href="#/">Lanjut belanja</a><button class="btn btn-danger" type="button" id="clearCart">Kosongkan</button></div></div>'+
    /* ---- CHECKOUT (CO) lengkap di dalam Keranjang ---- */
-   '<form class="card card-pad form mt" id="checkoutForm" novalidate aria-label="Checkout di keranjang"><h2>Checkout / Pesan Sekarang</h2>'+
-     '<div class="grid grid-2">'+
-       '<div class="field"><label for="name">Nama pemesan <span aria-hidden="true">*</span></label><input id="name" name="name" type="text" required minlength="2" maxlength="120" autocomplete="name"></div>'+
-       '<div class="field"><label for="table_number">Nomor meja</label><input id="table_number" name="table_number" type="text" maxlength="20" inputmode="numeric" placeholder="mis. 1"></div>'+
-     '</div>'+
+   '<form class="card card-pad form mt" id="checkoutForm" novalidate aria-label="Pesan di keranjang"><h2>Pesan Sekarang</h2>'+
+     '<div class="field"><label for="name">Nama pemesan <span aria-hidden="true">*</span></label><input id="name" name="name" type="text" required minlength="2" maxlength="120" autocomplete="name"></div>'+
      '<div class="field"><label for="notes">Catatan</label><textarea id="notes" name="notes" maxlength="500"></textarea></div>'+
      '<table class="small"><tbody><tr><td>Subtotal</td><td class="bold">'+rp(totals.subtotal)+'</td></tr><tr><td>Pajak ('+totals.tax_rate+'%)</td><td>'+rp(totals.tax_amount)+'</td></tr><tr><td class="bold">Total</td><td class="bold" style="color:var(--brand)">'+rp(totals.total)+'</td></tr></tbody></table>'+
-     '<button class="btn btn-primary btn-block" type="submit" id="placeOrder">Checkout / Pesan Sekarang</button><p class="muted small center">Stok berkurang otomatis. Struk konfirmasi muncul langsung; tidak menunggu konfirmasi penjual.</p></form>'+
+     '<button class="btn btn-primary btn-block" type="submit" id="placeOrder">Pesan Sekarang</button><p class="muted small center">Stok berkurang otomatis. Struk konfirmasi muncul langsung; tidak menunggu konfirmasi penjual.</p></form>'+
    '</div>';}
  app.innerHTML='<div class="container">'+html+'</div>';wire();renderFlash();
 }
@@ -218,13 +215,11 @@ function renderCheckout(){
 }
 
 function placeOrder(){
- var nameEl=document.getElementById('name');var tableEl=document.getElementById('table_number');var notesEl=document.getElementById('notes');
+ var nameEl=document.getElementById('name');var notesEl=document.getElementById('notes');
  var name=nameEl?(nameEl.value||'').trim():'';
- var table=(tableEl&&tableEl.value||'').trim();
  var notes=(notesEl&&notesEl.value||'').trim();
  var errors=[];
  if(name.length<2||name.length>120)errors.push('Nama pemesan harus 2-120 karakter.');
- if(table.length>20)errors.push('Nomor meja maksimal 20 karakter.');
  if(notes.length>500)errors.push('Catatan maksimal 500 karakter.');
  var items=cartItems();if(!items.length){errors.push('Keranjang kosong.');}
  /* validasi stok sebelum checkout */
@@ -234,7 +229,7 @@ function placeOrder(){
 
  var totals=computeTotals(items,{shipping_fee:0,tax_rate:10},'PICKUP');
  var orderId=uid();var tok=token();
- var order={id:orderId,order_number:orderId,seller_name:'Kedai.ku',customer_name:name,nomor_meja:table,table_number:table,notes:notes||null,
+ var order={id:orderId,order_number:orderId,seller_name:'Kedai.ku',customer_name:name,notes:notes||null,
    subtotal:totals.subtotal,shipping_fee:totals.shipping_fee,tax_rate:totals.tax_rate,tax_amount:totals.tax_amount,total:totals.total,
    payment_method:'COD',payment_status:'PENDING',status:'COMPLETED',tracking_token:tok,created_at:new Date().toISOString(),
    items:items.map(function(i){return {name_snapshot:i.name,unit_price:i.price,quantity:i.quantity,line_total:i.price*i.quantity,menu_item_id:i.id};}),
@@ -256,7 +251,6 @@ function renderOrder(id){
   '<table style="text-align:left;margin-top:1rem"><tbody>'+
    '<tr><td>Nomor pesanan</td><td class="bold">'+esc(order.order_number)+'</td></tr>'+
    '<tr><td>Nama pemesan</td><td>'+esc(order.customer_name)+'</td></tr>'+
-   '<tr><td>Nomor meja</td><td>'+esc(order.nomor_meja||order.table_number||'-')+'</td></tr>'+
    '<tr><td>Status</td><td>'+esc(statusLabel(order.status))+'</td></tr>'+
    '<tr><td>Subtotal</td><td>'+rp(order.subtotal)+'</td></tr>'+
    '<tr><td>Pajak ('+order.tax_rate+'%)</td><td>'+rp(order.tax_amount)+'</td></tr>'+
