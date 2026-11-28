@@ -1,76 +1,298 @@
 <!doctype html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kedai.ku / PesanMenu — Dokumentasi</title>
-  <meta name="description" content="Dokumentasi Kedai.ku PesanMenu PHP web app.">
-  <link rel="stylesheet" href="assets/docs.css">
-  <style>
-    /* warna asli aplikasi dipertahankan; ini hanya fallback statis */
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Selamat Datang di Kedai.ku, Pelanggan!</title>
+<meta name="description" content="Kedai.ku — pesan menu makanan & minuman. Katalog, filter, keranjang, checkout, dan lacak status pesanan, sepenuhnya di browser.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style>
+/* Skema warna asli Kedai.ku dipertahankan; tidak mengubah public/assets/css/app.css */
+:root{
+ --brand:#1f7a4d;--brand-dark:#155435;--brand-light:#e6f4ec;--accent:#e8a13a;
+ --text:#1c2321;--muted:#5c6b65;--surface:#fff;--surface-alt:#f4f6f5;--border:#d9e0dc;
+ --success:#1f7a4d;--success-bg:#e6f4ec;--error:#b3261e;--error-bg:#fbe9e7;--warning:#8a5a00;--warning-bg:#fff4d6;--info:#175cd3;--info-bg:#e8f0fe;
+ --radius:12px;--radius-sm:8px;--space:16px;--maxw:1100px;--tap:44px;--font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media(prefers-color-scheme:dark){:root{--text:#e8efe9;--muted:#a3b1aa;--surface:#161b19;--surface-alt:#1e2522;--border:#2c3531;--brand-light:#143024;--success-bg:#143024;--error-bg:#3a1b18;--warning-bg:#33280f;--info-bg:#15233b}}
+*,*::before,*::after{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;font-family:var(--font);color:var(--text);background:var(--surface-alt);line-height:1.5;overflow-x:hidden}
+img{max-width:100%;height:auto;display:block}a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{line-height:1.25;margin:0 0 .5em}h1{font-size:clamp(1.5rem,4vw,2rem)}h2{font-size:clamp(1.2rem,3vw,1.5rem)}p{margin:0 0 1em}
+.container{width:100%;max-width:var(--maxw);margin-inline:auto;padding-inline:var(--space)}.page{padding-block:var(--space)}
+.app-header{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}.app-header .bar{display:flex;align-items:center;justify-content:space-between;gap:var(--space);min-height:56px;flex-wrap:wrap}
+.brand{font-weight:700;color:var(--text);display:inline-flex;align-items:center;gap:.5rem}.brand .dot{width:10px;height:10px;border-radius:50%;background:var(--brand)}.nav{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}.app-footer{border-top:1px solid var(--border);color:var(--muted);padding-block:var(--space);margin-top:var(--space);font-size:.9rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 1px 3px rgba(16,24,20,.08)}.card-pad{padding:var(--space)}.grid{display:grid;gap:var(--space)}.grid-2{grid-template-columns:1fr}.grid-3{grid-template-columns:1fr}
+@media(min-width:640px){.grid-2{grid-template-columns:repeat(2,1fr)}}@media(min-width:720px){.grid-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}}
+.row{display:flex;gap:var(--space);align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.muted{color:var(--muted)}.small{font-size:.875rem}.bold{font-weight:700}.mt{margin-top:.75rem}.mb{margin-bottom:.75rem}.center{text-align:center}.page-header{margin-bottom:var(--space)}.eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:.75rem;color:var(--brand);font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:var(--tap);padding:.6rem 1rem;border-radius:var(--radius-sm);border:1px solid transparent;cursor:pointer;font-weight:600;text-decoration:none;background:var(--surface-alt);color:var(--text);line-height:1.2}
+.btn:hover{text-decoration:none}.btn-primary{background:var(--brand);color:#fff;border-color:var(--brand)}.btn-primary:hover{background:var(--brand-dark)}.btn-secondary{background:var(--surface);color:var(--text);border-color:var(--border)}.btn-danger{background:var(--error);color:#fff}.btn-block{width:100%}.btn-sm{min-height:36px;padding:.3rem .6rem;font-size:.875rem}button[disabled]{opacity:.55;cursor:not-allowed}
+.badge{display:inline-block;padding:.15rem .55rem;border-radius:999px;font-size:.75rem;font-weight:700;background:var(--surface-alt);border:1px solid var(--border)}.badge-success{background:var(--success-bg);color:var(--success);border-color:transparent}.badge-error{background:var(--error-bg);color:var(--error);border-color:transparent}.badge-info{background:var(--info-bg);color:var(--info);border-color:transparent}.badge-warning{background:var(--warning-bg);color:var(--warning);border-color:transparent}
+.alert{border-radius:var(--radius-sm);padding:.85rem 1rem;margin-bottom:var(--space);border:1px solid transparent}.alert-success{background:var(--success-bg);color:var(--success);border-color:var(--success)}.alert-error{background:var(--error-bg);color:var(--error);border-color:var(--error)}.alert-warning{background:var(--warning-bg);color:var(--warning);border-color:var(--warning)}.alert-info{background:var(--info-bg);color:var(--info);border-color:var(--info)}
+.empty{text-align:center;color:var(--muted);padding:2rem 1rem}.empty strong{display:block;color:var(--text);margin-bottom:.25rem}
+.field{display:grid;gap:.35rem}.field label{font-weight:600}.field .hint{color:var(--muted);font-size:.85rem}.form{display:grid;gap:var(--space)}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=tel],input[type=search],input[type=url],select,textarea{width:100%;min-height:var(--tap);padding:.6rem .75rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text)}textarea{min-height:96px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,button:focus-visible,.btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}.checkbox{display:flex;align-items:center;gap:.5rem;min-height:var(--tap)}.checkbox input{width:20px;height:20px}
+.table-wrapper{width:100%;overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:.65rem .75rem;border-bottom:1px solid var(--border);vertical-align:top}th{background:var(--surface-alt);white-space:nowrap}tr:last-child td{border-bottom:none}
+.menu-card{display:grid;gap:.5rem}.menu-card .thumb{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius-sm);background:var(--surface-alt)}.menu-card .name{font-weight:700}.menu-card .price{color:var(--brand);font-weight:700}.qty{width:80px}.cart-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.qris-box{display:grid;gap:var(--space);justify-items:center}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}.stack{display:grid;gap:var(--space)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+.hero{background:linear-gradient(135deg,var(--brand) 0%,var(--brand-dark) 100%);color:#fff;padding-block:clamp(2rem,6vw,3.5rem)}.hero h1,.hero p{color:#fff}.hero .muted{color:rgba(255,255,255,.85)}.hero-actions{margin-top:1rem}
+@media(max-width:640px){.table-stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.table-stack tr{display:block;border-bottom:1px solid var(--border);padding:.5rem}.table-stack td{display:flex;justify-content:space-between;gap:1rem;border:none;padding:.35rem}.table-stack td::before{content:attr(data-label);font-weight:700;color:var(--muted)}}
+</style>
 </head>
 <body>
-  <header><div class="wrap">
-    <span class="badge">Kedai.ku</span>
-    <h1>PesanMenu — Dokumentasi</h1>
-    <p class="muted">Aplikasi pemesanan makanan & minuman (PHP 8.1+ + MySQL 8/MariaDB).</p>
-  </div></header>
+<header class="app-header"><div class="container bar">
+  <a class="brand" href="#/" data-nav="/"><span class="dot" aria-hidden="true"></span> Kedai.ku</a>
+  <nav class="nav" aria-label="Navigasi utama">
+    <a href="#/" data-nav="/">Beranda</a>
+    <a href="#/keranjang" data-nav="/keranjang">Keranjang <span id="cartBadge"></span></a>
+    <a href="#/lacak" data-nav="/lacak">Lacak pesanan</a>
+    <a href="#/pesanan" data-nav="/pesanan">Pesanan saya</a>
+  </nav>
+</div></header>
 
-  <main class="wrap">
-    <div class="note">
-      <strong>GitHub Pages ≠ aplikasi PHP.</strong> Halaman ini adalah <strong>dokumentasi statis</strong>.
-      Aplikasi <strong>Kedai.ku</strong> harus di-<em>deploy</em> ke <strong>hosting PHP + MySQL + HTTPS</strong>
-      (bukan hanya GitHub Pages statis). Lihat <a href="DEPLOYMENT.md">DEPLOYMENT.md</a>.
-    </div>
+<main id="app" class="page" role="main"><div class="container"><p class="muted">Memuat Kedai.ku…</p></div></main>
 
-    <h2>Selamat Datang di Kedai.ku, Pelanggan!</h2>
-    <p>Pelanggan membuka <code>/</code>, memilih menu, memfilter <strong>Makanan / Minuman</strong>, mencari,
-      mengatur keranjang, dan checkout. Harga, pajak, ongkir, dan total dihitung ulang di server; stok divalidasi.</p>
+<footer class="app-footer"><div class="container"><span>Kedai.ku · PesanMenu</span><span class="muted small">Selamat Datang di Kedai.ku, Pelanggan! Pemesanan tanpa akun; data tersimpan di browser (localStorage).</span></div></footer>
 
-    <div class="grid grid-2">
-      <section class="card"><h3>C1 Kelengkapan fitur</h3>
-        <ul>
-          <li><code>/</code> halaman utama pemesanan penuh; filter kategori; pencarian; keranjang; checkout.</li>
-          <li>CRUD menu + kategori; <strong>stok</strong>; ketersediaan; gambar; riwayat status; laporan; role.</li>
-          <li><code>database/schema.sql</code> + <code>database/seed.sql</code> + <code>seed-menus.sql</code> + seed otomatis bila kosong.</li>
-        </ul></section>
-      <section class="card"><h3>C2 Fungsionalitas & keamanan</h3>
-        <ul>
-          <li>Prepared statements; CSRF; escaping; role; transaksi; idempotency; <code>FOR UPDATE</code>.</li>
-          <li><strong>Pengurangan stok otomatis saat checkout</strong>; validasi stok; kembalikan stok saat dibatalkan.</li>
-          <li><code>php tests/run.php</code>; <code>RUN_INTEGRATION=1 php tests/integration.php</code>.</li>
-        </ul></section>
-      <section class="card"><h3>C5 UI/UX responsif</h3>
-        <ul>
-          <li>Mobile-first; tidak ada scroll horizontal; kartu; keranjang; notifikasi; <code>aria</code>; fokus.</li>
-          <li><strong>Skema warna asli tidak diubah</strong>; <code>public/assets/css/app.css</code> aplikasi.</li>
-        </ul></section>
-      <section class="card"><h3>Keamanan praktik</h3>
-        <ul>
-          <li>Jangan commit <code>.env</code>/kredensial; pakai <code>.env.example</code>.</li>
-          <li>HTTPS production; <code>APP_DEBUG=false</code>; backup; migrasi; health/ready.</li>
-        </ul></section>
-    </div>
+<script>
+/* ===========================================================================
+   Kedai.ku standalone (GitHub Pages) — 100% client-side, tanpa localhost,
+   tanpa server. Persistensi localStorage per browser pengunjung.
+   =========================================================================== */
+(function(){
+'use strict';
 
-    <h2>Instalasi</h2>
-<pre><code>cp .env.example .env
-mysql ... pesanmenu &lt; database/schema.sql
-mysql ... pesanmenu &lt; database/seed.sql
-php bin/create-seller.php --email=penjual@example.com --password="PasswordKuat123" --name="KEDAI KU" --slug=kedai-ku
-php tests/run.php
-php -S 127.0.0.1:8080 -t public public/index.php</code></pre>
-    <p class="muted">Migration existing DB: <code>database/migrations/002_add_stock.sql</code>. Seed tambahan: <code>database/seed-menus.sql</code>.</p>
+/* ---------- skema warna tidak diubah; hanya JS ---------- */
+var LS_MENU='kedaiku_menu_v1', LS_CART='kedaiku_cart_v1', LS_ORDERS='kedaiku_orders_v1';
+var app=document.getElementById('app');
 
-    <h2>Tautan</h2>
-    <ul>
-      <li><a href="DEPLOYMENT.md">Deployment</a></li>
-      <li><a href="RUBRIC_UTS.md">Rubric UTS</a></li>
-      <li><a href="RUNBOOK.md">Runbook</a></li>
-      <li><a href="PRIVACY.md">Privacy</a></li>
-      <li><a href="RESTORE.md">Restore</a></li>
-      <li><a href="../README.md">README</a></li>
-    </ul>
-  </main>
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function rp(n){n=Math.round(Number(n)||0);return 'Rp'+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function uid(){return 'PM'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,8).toUpperCase();}
+function token(){return Array.from(crypto.getRandomValues(new Uint8Array(16))).map(function(b){return b.toString(16).padStart(2,'0');}).join('');}
+
+var IMG_BASE='img/menu/';
+function menuImage(m){ if(m.image_key){ var k=m.image_key; if(k.indexOf('assets/img/menu/')===0) return 'img/menu/'+k.split('/').pop(); if(k.indexOf('img/')===0) return k; return IMG_BASE+k.split('/').pop(); } return 'img/menu-placeholder.svg'; }
+
+/* ---------- data 12 menu makanan & minuman ---------- */
+var DEFAULT_MENU=[
+ {id:1,category_id:1,category_name:'Makanan',category_type:'MAKANAN',name:'Nasi Goreng Spesial',description:'Nasi goreng dengan telur, ayam, dan kerupuk, bumbu khas.',price:18000,stock:50,is_available:1,image_key:'nasi-goreng-spesial.svg'},
+ {id:2,category_id:1,category_name:'Makanan',category_type:'MAKANAN',name:'Mie Ayam Bakso',description:'Mie ayam dengan pangsit dan bakso sapi.',price:20000,stock:50,is_available:1,image_key:'mie-ayam-bakso.svg'},
+ {id:3,category_id:1,category_name:'Makanan',category_type:'MAKANAN',name:'Ayam Geprek Sambal Bawang',description:'Ayam goreng geprek dengan sambal bawang pedas.',price:18000,stock:50,is_available:1,image_key:'ayam-geprek-sambal-bawang.svg'},
+ {id:4,category_id:1,category_name:'Makanan',category_type:'MAKANAN',name:'Soto Ayam',description:'Soto ayam kuah bening dengan kentang dan telur.',price:15000,stock:50,is_available:1,image_key:'soto-ayam.svg'},
+ {id:5,category_id:1,category_name:'Makanan',category_type:'MAKANAN',name:'Kentang Goreng',description:'Kentang goreng renyah dengan saus sambal.',price:15000,stock:50,is_available:1,image_key:'kentang-goreng.svg'},
+ {id:6,category_id:1,category_name:'Makanan',category_type:'MAKANAN',name:'Pisang Bakar Cokelat',description:'Pisang bakar dengan cokelat dan keju.',price:12000,stock:50,is_available:1,image_key:'pisang-bakar-cokelat.svg'},
+ {id:7,category_id:2,category_name:'Minuman',category_type:'MINUMAN',name:'Es Teh Manis',description:'Teh manis dingin segar.',price:4000,stock:50,is_available:1,image_key:'es-teh-manis.svg'},
+ {id:8,category_id:2,category_name:'Minuman',category_type:'MINUMAN',name:'Kopi Susu Gula Aren',description:'Kopi susu dengan gula aren.',price:12000,stock:50,is_available:1,image_key:'kopi-susu-gula-aren.svg'},
+ {id:9,category_id:2,category_name:'Minuman',category_type:'MINUMAN',name:'Jus Alpukat',description:'Jus alpukat segar.',price:15000,stock:50,is_available:1,image_key:'jus-alpukat.svg'},
+ {id:10,category_id:2,category_name:'Minuman',category_type:'MINUMAN',name:'Matcha Latte',description:'Matcha latte lembut.',price:15000,stock:50,is_available:1,image_key:'matcha-latte.svg'},
+ {id:11,category_id:2,category_name:'Minuman',category_type:'MINUMAN',name:'Es Jeruk Peras',description:'Jeruk peras segar dengan es.',price:8000,stock:50,is_available:1,image_key:'es-jeruk-peras.svg'},
+ {id:12,category_id:2,category_name:'Minuman',category_type:'MINUMAN',name:'Air Mineral',description:'Air mineral botol.',price:4000,stock:50,is_available:1,image_key:'air-mineral.svg'}
+];
+
+function loadMenu(){var m=lsGet(LS_MENU,null);if(!m||!m.length){m=DEFAULT_MENU.slice();lsSet(LS_MENU,m);}return m;}
+function saveMenu(m){lsSet(LS_MENU,m);}
+function loadCart(){return lsGet(LS_CART,{});}
+function saveCart(c){lsSet(LS_CART,c);cartBadge();}
+function loadOrders(){return lsGet(LS_ORDERS,[]);}
+function saveOrders(o){lsSet(LS_ORDERS,o);}
+
+/* ---------- keranjang ---------- */
+function cartCount(){var c=loadCart(),n=0;for(var k in c)n+=Number(c[k])||0;return n;}
+function cartBadge(){var el=document.getElementById('cartBadge');if(el){var n=cartCount();el.textContent=n>0?('('+n+')'):'';}}
+function addToCart(id,qty){
+ var menu=loadMenu(),item=menu.filter(function(m){return m.id===id;})[0];
+ if(!item||!item.is_available){flash('error','Menu tidak tersedia.');return;}
+ qty=Math.max(1,Math.min(99,parseInt(qty,10)||1));
+ var cart=loadCart(),cur=Number(cart[id])||0;
+ if(item.stock!=null){var stock=Number(item.stock)||0; if(stock<1){flash('error','Stok habis.');return;} if(stock-cur<qty){flash('error','Stok tidak mencukupi (sisa '+stock+').');return;}}
+ cart[id]=cur+qty;saveCart(cart);flash('success','Menu ditambahkan ke keranjang.');
+}
+function setQty(id,qty){var cart=loadCart();qty=parseInt(qty,10)||0; if(qty<1){delete cart[id];}else{cart[id]=Math.min(99,qty);}saveCart(cart);render();}
+function removeItem(id){var cart=loadCart();delete cart[id];saveCart(cart);render();}
+function clearCart(){saveCart({});render();}
+
+/* ---------- totals ---------- */
+function computeTotals(items,seller,deliveryType){
+ var subtotal=0;items.forEach(function(i){subtotal+=i.price*i.quantity;});
+ var shipping=(deliveryType==='DELIVERY')?(Number(seller.shipping_fee)||0):0;
+ var taxRate=Number(seller.tax_rate);if(isNaN(taxRate))taxRate=10;if(taxRate<0)taxRate=0;if(taxRate>100)taxRate=100;
+ var tax=Math.round(subtotal*taxRate/100);var total=subtotal+shipping+tax;
+ return {subtotal:subtotal,shipping_fee:shipping,tax_rate:taxRate,tax_amount:tax,total:total};
+}
+function cartItems(){var menu=loadMenu(),cart=loadCart(),items=[];for(var id in cart){var m=menu.filter(function(x){return x.id===Number(id);})[0];if(m&&m.is_available){items.push({id:m.id,name:m.name,price:m.price,quantity:Number(cart[id])||0,image_key:m.image_key});}}return items.filter(function(i){return i.quantity>0;});}
+
+/* ---------- flash ---------- */
+var flashMsg=null,flashKind='success';
+function flash(kind,msg){flashKind=kind;flashMsg=msg;renderFlash();}
+function renderFlash(){var el=document.getElementById('flash');if(!el)return;if(!flashMsg){el.innerHTML='';return;}var k=flashKind==='error'?'alert-error':'alert-success';el.innerHTML='<div class="alert '+k+'" role="'+(flashKind==='error'?'alert':'status')+'" aria-live="polite">'+esc(flashMsg)+'<button class="btn btn-sm btn-secondary" type="button" id="flashClose" aria-label="Tutup">×</button></div>';var b=document.getElementById('flashClose');if(b)b.addEventListener('click',function(){flashMsg=null;renderFlash();});}
+
+/* ---------- status pesanan ---------- */
+function statusLabel(s){return ({PENDING_PAYMENT:'Menunggu pembayaran',PENDING_CONFIRMATION:'Menunggu konfirmasi toko',ACCEPTED:'Diterima toko',PREPARING:'Sedang disiapkan',READY_FOR_PICKUP:'Siap diambil',READY_FOR_DELIVERY:'Siap dikirim',OUT_FOR_DELIVERY:'Dalam perjalanan',COMPLETED:'Selesai',REJECTED:'Ditolak toko',CANCELLED:'Dibatalkan',EXPIRED:'Kedaluwarsa'})[s]||s;}
+
+/* ===========================================================================
+   Router sederhana (hash) + render
+   =========================================================================== */
+function route(){var h=location.hash.replace(/^#/,'');return h||'/';}
+function render(){var r=route();if(r==='/keranjang')renderCart();else if(r==='/checkout')renderCheckout();else if(r==='/lacak')renderTrack();else if(r==='/pesanan')renderOrders();else if(r.indexOf('/lacak/')===0)renderTrack(r.split('/lacak/')[1]);else if(r.indexOf('/order/')===0)renderOrder(r.split('/order/')[1]);else renderHome();cartBadge();renderFlash();}
+
+function renderHome(){
+ var menu=loadMenu(),cart=loadCart();
+ var q=(document.getElementById('q')&&document.getElementById('q').value||'').toLowerCase();
+ var cat=document.getElementById('category')?document.getElementById('category').value:'';
+ /* state di render sederhana; simpan sementara di window */
+ q=window.__q||'';cat=window.__cat||'';
+ var filtered=menu.filter(function(m){
+   if(!m.is_available) return true; /* tetap tampil tapi habis */
+   if(cat && m.category_type!==cat) return false;
+   if(q){var hay=(m.name+' '+(m.description||'')).toLowerCase(); if(hay.indexOf(q)<0) return false;}
+   return true;
+ });
+ var groups={};
+ filtered.forEach(function(m){var key=m.category_type+'|'+m.category_name;(groups[key]=groups[key]||[]).push(m);});
+ var sections='';
+ Object.keys(groups).sort().forEach(function(key){
+   var parts=key.split('|');var label=parts[1];var type=parts[0];var items=groups[key];
+   /* bila filter kategori aktif, group tidak match sudah difilter */
+   sections+='<section class="page" aria-labelledby="cat-'+esc(label)+'"><h2 id="cat-'+esc(label)+'">'+esc(label)+' <span class="badge badge-info">'+(type==='MINUMAN'?'Minuman':'Makanan')+'</span></h2><div class="grid grid-3">';
+   items.forEach(function(m){
+     var available=Number(m.is_available)===1;var stock=(m.stock==null)?null:(Number(m.stock)||0);var out=stock!==null&&stock<1;var inCart=Number(cart[m.id])||0;
+     sections+='<article class="card card-pad menu-card" id="menu-'+m.id+'">'+
+       '<img class="thumb" src="'+esc(menuImage(m))+'" alt="'+esc(m.name)+'" loading="lazy" width="400" height="300">'+
+       '<div class="name">'+esc(m.name)+'</div>'+(m.description?'<p class="muted small">'+esc(m.description)+'</p>':'')+
+       '<div class="row between"><span class="price">'+rp(m.price)+'</span><span class="badge '+(available&&!out?'badge-success':'badge-error')+'">'+(available&&!out?'Tersedia':'Habis')+'</span></div>'+
+       '<span class="muted small">'+(stock===null?'Stok tak terbatas':('Stok: '+stock))+'</span>'+
+       '<div class="row"><label class="sr-only" for="qty-'+m.id+'">Jumlah</label><input class="qty" id="qty-'+m.id+'" type="number" value="1" min="1" max="'+(stock!==null?Math.max(1,stock):99)+'" inputmode="numeric" '+(available&&!out?'':'disabled')+'>'+
+       '<button class="btn btn-primary btn-sm" type="button" data-add="'+m.id+'" '+(available&&!out?'':'disabled')+'>'+(inCart>0?'Tambah lagi':'Tambah')+'</button></div>'+
+       (inCart>0?'<span class="muted small">Di keranjang: '+inCart+'</span>':'')+'</article>';
+   });
+   sections+='</div></section>';
+ });
+
+ var html='<section class="page-header"><div class="eyebrow">Selamat Datang di Kedai.ku, Pelanggan!</div><h1>Kedai.ku</h1>'+
+   '<p class="muted">Pilih menu makanan & minuman, atur jumlah, checkout, dan lacak status pesanan. Semua berjalan di browser (localStorage), tidak perlu server.</p>'+
+   '<div class="row mt"><a class="btn btn-secondary" href="#/keranjang">Keranjang</a><a class="btn btn-primary" href="#/checkout">Checkout</a></div></section>'+
+   '<div class="card card-pad mb" aria-label="Cari dan filter menu"><div class="grid grid-2">'+
+     '<div class="field"><label for="q">Cari menu</label><input id="q" type="search" value="'+esc(window.__q||'')+'" placeholder="mis. Nasi Goreng, Matcha…" autocomplete="off"></div>'+
+     '<div class="field"><label for="category">Kategori</label><select id="category"><option value="">Semua kategori</option><option value="MAKANAN" '+(window.__cat==='MAKANAN'?'selected':'')+'>Makanan</option><option value="MINUMAN" '+(window.__cat==='MINUMAN'?'selected':'')+'>Minuman</option></select></div>'+
+   '</div><div class="row"><button class="btn btn-primary" type="button" id="searchBtn">Cari</button><button class="btn btn-secondary" type="button" id="resetBtn">Reset</button></div></div>'+
+   '<div id="flash"></div>'+(sections||'<div class="card empty"><strong>Belum ada menu</strong><span>Tidak ada menu yang cocok.</span></div>');
+ app.innerHTML='<div class="container">'+html+'</div>';
+ wire();
+}
+
+function renderCart(){
+ var items=cartItems();var seller={shipping_fee:0,tax_rate:10};var totals=computeTotals(items,seller,'PICKUP');
+ var rows=items.map(function(i){return '<tr><td data-label="Menu"><strong>'+esc(i.name)+'</strong></td><td data-label="Harga">'+rp(i.price)+'</td><td data-label="Jumlah"><div class="row"><input class="qty" type="number" min="1" max="99" value="'+i.quantity+'" data-qty="'+i.id+'"><button class="btn btn-secondary btn-sm" type="button" data-set="'+i.id+'">Ubah</button></div></td><td data-label="Subtotal">'+rp(i.price*i.quantity)+'</td><td data-label=""><button class="btn btn-danger btn-sm" type="button" data-rm="'+i.id+'">Hapus</button></td></tr>';}).join('');
+ var html='<section class="page-header"><h1>Keranjang</h1><p class="muted">Kedai.ku</p></section><div id="flash"></div>';
+ if(!items.length){html+='<div class="card empty"><strong>Keranjang kosong</strong><span>Belum ada menu yang ditambahkan.</span><div class="mt"><a class="btn btn-primary" href="#/">Pilih menu</a></div></div>';}
+ else{html+='<div class="grid"><div class="table-wrapper"><table class="table-stack"><thead><tr><th>Menu</th><th>Harga</th><th>Jumlah</th><th>Subtotal</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+   '<div class="card card-pad"><table><tbody><tr><td>Subtotal</td><td class="bold">'+rp(totals.subtotal)+'</td></tr><tr><td>Ongkir antar</td><td>'+rp(totals.shipping_fee)+'</td></tr><tr><td>Pajak ('+totals.tax_rate+'%)</td><td>'+rp(totals.tax_amount)+'</td></tr><tr><td class="bold">Total</td><td class="bold" style="color:var(--brand)">'+rp(totals.total)+'</td></tr></tbody></table>'+
+   '<div class="mt row"><a class="btn btn-secondary" href="#/">Lanjut belanja</a><a class="btn btn-primary" href="#/checkout">Checkout</a><button class="btn btn-danger" type="button" id="clearCart">Kosongkan</button></div></div></div>';}
+ app.innerHTML='<div class="container">'+html+'</div>';wire();renderFlash();
+}
+
+function renderCheckout(){
+ var items=cartItems();if(!items.length){location.hash='#/keranjang';return;}
+ var html='<section class="page-header"><h1>Checkout</h1><p class="muted">Kedai.ku</p></section><div id="flash"></div>'+
+  '<form class="card card-pad form" id="checkoutForm" novalidate><h2>Data pelanggan</h2>'+
+   '<div class="field"><label for="name">Nama penerima <span aria-hidden="true">*</span></label><input id="name" name="name" type="text" required minlength="2" maxlength="120" autocomplete="name"></div>'+
+   '<div class="field"><label for="phone">Nomor WhatsApp <span aria-hidden="true">*</span></label><input id="phone" name="phone" type="tel" required maxlength="30" inputmode="tel" autocomplete="tel"></div>'+
+   '<div class="field"><label for="delivery_type">Metode pengiriman</label><select id="delivery_type" name="delivery_type"><option value="PICKUP">Ambil di toko (PICKUP)</option><option value="DELIVERY">Antar (DELIVERY)</option></select></div>'+
+   '<div class="field"><label for="address">Alamat antar</label><textarea id="address" name="address" maxlength="500"></textarea></div>'+
+   '<div class="field"><label for="notes">Catatan</label><textarea id="notes" name="notes" maxlength="500"></textarea></div>'+
+   '<div class="field"><label for="payment_method">Metode pembayaran</label><select id="payment_method" name="payment_method"><option value="COD">COD (bayar di tempat)</option></select></div>'+
+   '<button class="btn btn-primary btn-block" type="submit" id="placeOrder">Buat pesanan</button><p class="muted small center">Harga & total dihitung di halaman ini; stok berkurang otomatis. Catatan: pembayaran di halaman statis bukan payment gateway sungguhan.</p></form>';
+ app.innerHTML='<div class="container">'+html+'</div>';wire();renderFlash();
+}
+
+function placeOrder(){
+ var name=(document.getElementById('name').value||'').trim();var phone=(document.getElementById('phone').value||'').trim();
+ var delivery=document.getElementById('delivery_type').value;var address=(document.getElementById('address').value||'').trim();var notes=(document.getElementById('notes').value||'').trim();
+ var errors=[];
+ if(name.length<2||name.length>120)errors.push('Nama harus 2–120 karakter.');
+ if(!/^[0-9+() .-]{8,30}$/.test(phone))errors.push('Nomor WhatsApp tidak valid.');
+ if(['PICKUP','DELIVERY'].indexOf(delivery)<0)errors.push('Metode pengiriman tidak valid.');
+ if(delivery==='DELIVERY'&&(address.length<8||address.length>500))errors.push('Alamat wajib diisi (minimal 8 karakter).');
+ if(notes.length>500)errors.push('Catatan maksimal 500 karakter.');
+ var items=cartItems();if(!items.length){errors.push('Keranjang kosong.');}
+ /* validasi stok sebelum checkout */
+ var menu=loadMenu();
+ items.forEach(function(i){var m=menu.filter(function(x){return x.id===i.id;})[0];if(m&&m.stock!=null&&(Number(m.stock)||0)<i.quantity)errors.push('Stok '+m.name+' tidak mencukupi.');});
+ if(errors.length){flash('error',errors.join(' '));return;}
+
+ var totals=computeTotals(items,{shipping_fee:0,tax_rate:10},delivery);
+ var orderId=uid();var tok=token();
+ var order={id:orderId,order_number:orderId,seller_name:'Kedai.ku',customer_name:name,phone:phone,delivery_type:delivery,address:delivery==='DELIVERY'?address:null,notes:notes||null,
+   subtotal:totals.subtotal,shipping_fee:totals.shipping_fee,tax_rate:totals.tax_rate,tax_amount:totals.tax_amount,total:totals.total,
+   payment_method:'COD',payment_status:'PENDING',status:'PENDING_CONFIRMATION',tracking_token:tok,created_at:new Date().toISOString(),
+   items:items.map(function(i){return {name_snapshot:i.name,unit_price:i.price,quantity:i.quantity,line_total:i.price*i.quantity,menu_item_id:i.id};}),
+   events:[{from_status:null,to_status:'PENDING_CONFIRMATION',note:'Pesanan dibuat oleh pelanggan',created_at:new Date().toISOString()}]};
+
+ /* pengurangan stok otomatis */
+ var m=loadMenu();items.forEach(function(i){m.forEach(function(x){if(x.id===i.id&&x.stock!=null){x.stock=Math.max(0,(Number(x.stock)||0)-i.quantity);if(x.stock<1)x.is_available=0;}});});saveMenu(m);
+
+ var orders=loadOrders();orders.unshift(order);saveOrders(orders);saveCart({});
+ flashMsg=null;renderOrder(orderId,order);location.hash='#/order/'+orderId;
+}
+
+function findOrder(id,tok){var orders=loadOrders();for(var i=0;i<orders.length;i++){var o=orders[i];if(o.order_number===id||o.id===id||(tok&&o.tracking_token===tok))return o;}return null;}
+
+function renderOrder(id){
+ var order=findOrder(id);var html='<section class="page-header"><h1>Pesanan berhasil</h1><p class="muted">Terima kasih! Pantau statusnya kapan saja.</p></section><div id="flash"></div>';
+ if(!order){app.innerHTML='<div class="container"><div class="card empty"><strong>Pesanan tidak ditemukan</strong></div></div>';return;}
+ html+='<section class="card card-pad" style="max-width:640px;margin-inline:auto"><div class="badge badge-success">Pesanan berhasil</div>'+
+  '<table style="text-align:left;margin-top:1rem"><tbody><tr><td>Nomor pesanan</td><td class="bold">'+esc(order.order_number)+'</td></tr><tr><td>Nama</td><td>'+esc(order.customer_name)+'</td></tr><tr><td>Total</td><td class="bold" style="color:var(--brand)">'+rp(order.total)+'</td></tr><tr><td>Pembayaran</td><td>'+esc(order.payment_method)+' · '+esc(order.payment_status)+'</td></tr><tr><td>Status</td><td>'+esc(statusLabel(order.status))+'</td></tr></tbody></table>'+
+  '<p class="alert alert-info" role="status" style="margin-top:1rem">Simpan nomor & token untuk melacak. Token bersifat rahasia.</p>'+
+  '<p class="muted small mt">Token lacak: <code>'+esc(order.tracking_token)+'</code></p>'+
+  '<div class="row" style="justify-content:center"><a class="btn btn-primary" href="#/lacak/'+encodeURIComponent(order.tracking_token)+'">Lacak pesanan</a><a class="btn btn-secondary" href="#/">Pesan lagi</a></div></section>'+orderDetail(order);
+ app.innerHTML='<div class="container">'+html+'</div>';wire();renderFlash();
+}
+
+function orderDetail(order){
+ var items=(order.items||[]).map(function(i){return '<tr><td data-label="Menu">'+esc(i.name_snapshot)+'</td><td data-label="Qty">'+i.quantity+'</td><td data-label="Subtotal">'+rp(i.line_total)+'</td></tr>';}).join('');
+ var events=(order.events||[]).map(function(e){return '<li><strong>'+esc(statusLabel(e.to_status))+'</strong> <span class="muted small">· '+esc(e.created_at)+(e.note?' · '+esc(e.note):'')+'</span></li>';}).join('');
+ return '<div class="grid grid-2 mt"><section class="card card-pad"><h2>Item</h2><table class="table-stack"><tbody>'+items+'</tbody></table></section><section class="card card-pad"><h2>Riwayat status</h2><ul class="stack">'+(events||'<li class="muted">Belum ada riwayat.</li>')+'</ul></section></div>';
+}
+
+function renderTrack(preset){
+ var token=preset||((document.getElementById('trackToken')||{}).value||'');var order=token?findOrder(token,token):null;
+ var html='<section class="page-header"><h1>Lacak pesanan</h1></section><div id="flash"></div>';
+ if(!token){html+='<div class="card card-pad" style="max-width:520px;margin-inline:auto"><form id="trackForm" class="form"><div class="field"><label for="trackToken">Nomor pesanan atau token lacak</label><input id="trackToken" type="text" placeholder="Token lacak pesanan" autocomplete="off"></div><button class="btn btn-primary" type="submit">Lacak</button></form><p class="muted small mt">Data tersimpan di browser ini (localStorage).</p></div>';}
+ else if(!order){html+='<div class="alert alert-error" role="alert">Pesanan tidak ditemukan di browser ini.</div><a class="btn btn-secondary" href="#/lacak">Kembali</a>';}
+ else{html+='<section class="card card-pad"><div class="row between"><h2>'+esc(order.order_number)+'</h2><span class="badge badge-info">'+esc(statusLabel(order.status))+'</span></div><p class="muted small">Toko '+esc(order.seller_name||'Kedai.ku')+' · '+esc(order.created_at)+'</p><p>Status pembayaran: '+esc(order.payment_status)+'</p><a class="btn btn-secondary btn-sm" href="#/lacak">Cari lain</a></section>'+orderDetail(order);}
+ app.innerHTML='<div class="container">'+html+'</div>';wire();renderFlash();
+}
+
+function renderOrders(){
+ var orders=loadOrders();var html='<section class="page-header"><h1>Pesanan saya</h1><p class="muted">Riwayat status pesanan di browser ini.</p></section><div id="flash"></div>';
+ if(!orders.length){html+='<div class="card empty"><strong>Belum ada pesanan</strong></div>';}
+ else{html+='<div class="table-wrapper"><table class="table-stack"><thead><tr><th>Nomor</th><th>Total</th><th>Status</th><th>Waktu</th><th></th></tr></thead><tbody>'+orders.map(function(o){return '<tr><td data-label="Nomor">'+esc(o.order_number)+'</td><td data-label="Total">'+rp(o.total)+'</td><td data-label="Status">'+esc(statusLabel(o.status))+'</td><td data-label="Waktu">'+esc(o.created_at)+'</td><td data-label=""><a class="btn btn-secondary btn-sm" href="#/lacak/'+encodeURIComponent(o.tracking_token)+'">Lacak</a></td></tr>';}).join('')+'</tbody></table></div>';}
+ app.innerHTML='<div class="container">'+html+'</div>';wire();renderFlash();
+}
+
+/* ---------- wiring ---------- */
+function wire(){
+ app.querySelectorAll('[data-add]').forEach(function(b){b.addEventListener('click',function(){var id=Number(b.getAttribute('data-add'));var inp=document.getElementById('qty-'+id);var q=inp?parseInt(inp.value,10)||1:1;addToCart(id,q);render();});});
+ var s=document.getElementById('searchBtn');if(s)s.addEventListener('click',function(){window.__q=(document.getElementById('q').value||'').toLowerCase();window.__cat=document.getElementById('category').value;renderHome();renderFlash();cartBadge();});
+ var q=document.getElementById('q');if(q){q.addEventListener('keydown',function(e){if(e.key==='Enter'){window.__q=(q.value||'').toLowerCase();window.__cat=document.getElementById('category').value;renderHome();renderFlash();cartBadge();}});q.addEventListener('search',function(){window.__q=(q.value||'').toLowerCase();renderHome();renderFlash();cartBadge();});}
+ var c=document.getElementById('category');if(c)c.addEventListener('change',function(){window.__cat=c.value;renderHome();renderFlash();cartBadge();});
+ var r=document.getElementById('resetBtn');if(r)r.addEventListener('click',function(){window.__q='';window.__cat='';renderHome();renderFlash();cartBadge();});
+ app.querySelectorAll('[data-set]').forEach(function(b){b.addEventListener('click',function(){var id=b.getAttribute('data-set');var inp=app.querySelector('[data-qty="'+id+'"]');setQty(Number(id),inp?parseInt(inp.value,10)||0:0);});});
+ app.querySelectorAll('[data-rm]').forEach(function(b){b.addEventListener('click',function(){removeItem(Number(b.getAttribute('data-rm')));});});
+ var cc=document.getElementById('clearCart');if(cc)cc.addEventListener('click',clearCart);
+ var co=document.getElementById('checkoutForm');if(co)co.addEventListener('submit',function(e){e.preventDefault();placeOrder();});
+ var tf=document.getElementById('trackForm');if(tf)tf.addEventListener('submit',function(e){e.preventDefault();var v=(document.getElementById('trackToken').value||'').trim();if(v){location.hash='#/lacak/'+encodeURIComponent(v);}else renderTrack();});
+ app.querySelectorAll('[data-nav]').forEach(function(a){a.addEventListener('click',function(){location.hash=a.getAttribute('data-nav')==='/'?'#/':a.getAttribute('href');});});
+}
+
+document.querySelectorAll('[data-nav]').forEach(function(a){a.addEventListener('click',function(){/* let hash work */});});
+window.addEventListener('hashchange',render);
+window.__q='';window.__cat='';render();cartBadge();
+})();
+</script>
 </body>
 </html>
