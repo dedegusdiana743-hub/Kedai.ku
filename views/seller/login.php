@@ -6,7 +6,7 @@
         <?= csrf_field() ?>
         <div class="field">
             <label for="email">Email</label>
-            <input id="email" name="email" type="email" required maxlength="190" autocomplete="email" value="<?= e(old('email')) ?>">
+            <input id="email" name="email" type="text" required maxlength="190" autocomplete="email" value="<?= e(old('email')) ?>">
         </div>
         <div class="field">
             <label for="password">Password</label>
