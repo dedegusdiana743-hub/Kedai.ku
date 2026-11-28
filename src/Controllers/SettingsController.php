@@ -33,7 +33,6 @@ final class SettingsController extends Controller
         $address = trim((string) $request->post('address'));
         $whatsapp = trim((string) $request->post('whatsapp'));
         $shippingRaw = trim((string) $request->post('shipping_fee'));
-        $taxRaw = trim((string) $request->post('tax_rate'));
         if ($name === '' || mb_strlen($name) > 120) {
             $old = $request->allPost();
             $old['is_active'] = isset($_POST['is_active']) ? '1' : '0';
@@ -58,19 +57,19 @@ final class SettingsController extends Controller
             $this->flashError('Slug harus berupa huruf, angka, dan tanda hubung.');
             redirect('/penjual/pengaturan');
         }
-        if (!preg_match('/^\d{1,7}$/', $shippingRaw) || !preg_match('/^\d{1,2}(?:\.\d{1,2})?$/', $taxRaw) || (float) $taxRaw > 100) {
+        if (!preg_match('/^\d{1,7}$/', $shippingRaw)) {
             $old = $request->allPost();
             $old['is_active'] = isset($_POST['is_active']) ? '1' : '0';
             unset($old['_token']);
             remember_old($old);
-            $this->flashError('Ongkir atau tarif pajak tidak valid.');
+            $this->flashError('Ongkos antar tidak valid.');
             redirect('/penjual/pengaturan');
         }
         try {
-            $this->app->db()->transaction(function ($db) use ($seller, $name, $slug, $address, $whatsapp, $shippingRaw, $taxRaw): void {
+            $this->app->db()->transaction(function ($db) use ($seller, $name, $slug, $address, $whatsapp, $shippingRaw): void {
                 $db->execute(
-                    'UPDATE sellers SET name = ?, slug = ?, address = ?, whatsapp = ?, shipping_fee = ?, tax_rate = ?, is_active = ? WHERE id = ?',
-                    [$name, $slug, $address ?: null, $whatsapp ?: null, (int) $shippingRaw, (float) $taxRaw, isset($_POST['is_active']) ? 1 : 0, (int) $seller['id']]
+                    'UPDATE sellers SET name = ?, slug = ?, address = ?, whatsapp = ?, shipping_fee = ?, tax_rate = 0, is_active = ? WHERE id = ?',
+                    [$name, $slug, $address ?: null, $whatsapp ?: null, (int) $shippingRaw, isset($_POST['is_active']) ? 1 : 0, (int) $seller['id']]
                 );
                 $db->execute('INSERT INTO audit_logs (seller_id, actor_user_id, action, entity_type, entity_id) VALUES (?, ?, ?, ?, ?)', [(int) $seller['id'], $this->app->auth()->id(), 'seller.updated', 'seller', (int) $seller['id']]);
             });

@@ -15,7 +15,7 @@ $money = static fn ($n) => (string) $n;
     <div class="field"><label for="whatsapp">WhatsApp</label><input id="whatsapp" name="whatsapp" type="tel" maxlength="30" value="<?= e(old('whatsapp', $s['whatsapp'] ?? '')) ?>"></div>
     <div class="grid grid-2">
         <div class="field"><label for="shipping_fee">Ongkos antar (Rp)</label><input id="shipping_fee" name="shipping_fee" type="number" min="0" step="1" inputmode="numeric" value="<?= e(old('shipping_fee', $s['shipping_fee'] ?? 0)) ?>"></div>
-        <div class="field"><label for="tax_rate">Tarif pajak (%)</label><input id="tax_rate" name="tax_rate" type="number" min="0" max="100" step="0.01" value="<?= e(old('tax_rate', $s['tax_rate'] ?? 10)) ?>"></div>
+        
     </div>
     <label class="checkbox"><input type="checkbox" name="is_active" value="1" <?= old('is_active', (string) ($s['is_active'] ?? '1')) === '1' || (int) ($s['is_active'] ?? 1) === 1 ? 'checked' : '' ?>> Toko aktif (tampil di katalog)</label>
     <button class="btn btn-primary" type="submit">Simpan pengaturan</button>

@@ -37,12 +37,10 @@ final class PricingService
         $shippingFee = $deliveryType === 'DELIVERY'
             ? $this->amount($seller['shipping_fee'] ?? 0, 'Ongkos antar')
             : 0;
-        $taxRate = (float) ($seller['tax_rate'] ?? 10);
-        if ($taxRate < 0 || $taxRate > 100) {
-            throw new InvalidArgumentException('Tarif pajak tidak valid.');
-        }
-        $taxAmount = (int) round($subtotal * $taxRate / 100, 0, PHP_ROUND_HALF_UP);
-        $total = $subtotal + $shippingFee + $taxAmount;
+        // Tidak ada biaya pajak; total murni subtotal + ongkos antar (tanpa PPN/pajak).
+        $taxRate = 0.0;
+        $taxAmount = 0;
+        $total = $subtotal + $shippingFee;
         if ($total > self::MAX_TOTAL) {
             throw new InvalidArgumentException('Total pesanan melebihi batas yang didukung.');
         }

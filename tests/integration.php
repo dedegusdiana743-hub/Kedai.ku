@@ -79,7 +79,7 @@ try {
 
     $order = $db->one('SELECT * FROM orders WHERE id = ? AND seller_id = ?', [$orderId, $sellerId]);
     integrationExpect($order !== null, 'order harus terisolasi ke seller');
-    integrationExpect((int) $order['total'] === 46600, 'total COD harus 46600');
+    integrationExpect((int) $order['total'] === 43000, 'total COD harus 43000 (tanpa pajak)');
     integrationExpect($order['status'] === 'PENDING_CONFIRMATION', 'status awal COD harus menunggu konfirmasi');
 
     $items = $orders->orderItems($orderId, (int) $sellerId);

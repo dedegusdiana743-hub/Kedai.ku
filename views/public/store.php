@@ -19,7 +19,7 @@ $baseQuery = ($q !== '' ? 'q=' . rawurlencode($q) . '&' : '') . ($category !== '
     <div class="row">
         <?php if (!empty($seller['whatsapp'])): ?><span class="badge"><?= e($seller['whatsapp']) ?></span><?php endif; ?>
         <span class="muted small">Ongkir antar: Rp<?= number_format((int) $seller['shipping_fee'], 0, ',', '.') ?></span>
-        <span class="muted small">Pajak: <?= e((string) $seller['tax_rate']) ?>%</span>
+        
     </div>
 </section>
 

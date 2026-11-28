@@ -45,11 +45,7 @@ final class MidtransClient implements PaymentGatewayInterface
             $itemDetails[] = ['id' => 'shipping', 'price' => $shippingFee, 'quantity' => 1, 'name' => 'Ongkos antar'];
             $remaining -= $shippingFee;
         }
-        $taxAmount = min($remaining, max(0, (int) ($order['tax_amount'] ?? 0)));
-        if ($taxAmount > 0) {
-            $itemDetails[] = ['id' => 'tax', 'price' => $taxAmount, 'quantity' => 1, 'name' => 'Pajak'];
-            $remaining -= $taxAmount;
-        }
+        // Tidak ada pajak; sisa hanya biaya pesanan.
         if ($remaining > 0) {
             $itemDetails[] = ['id' => 'other', 'price' => $remaining, 'quantity' => 1, 'name' => 'Biaya pesanan'];
         }

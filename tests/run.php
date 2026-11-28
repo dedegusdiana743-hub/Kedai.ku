@@ -18,8 +18,9 @@ $totals = $pricing->calculate([
 ], ['shipping_fee' => 7000, 'tax_rate' => 10], 'DELIVERY');
 expect($totals['subtotal'] === 41000, 'subtotal harus dihitung dari harga x jumlah');
 expect($totals['shipping_fee'] === 7000, 'ongkir hanya untuk delivery');
-expect($totals['tax_amount'] === 4100, 'pajak harus dibulatkan ke rupiah');
-expect($totals['total'] === 52100, 'total harus sama dengan subtotal + ongkir + pajak');
+expect($totals['tax_amount'] === 0, 'tidak ada pajak; tax_amount harus 0');
+expect($totals['tax_rate'] === 0.0, 'tarif pajak harus 0');
+expect($totals['total'] === 48000, 'total harus sama dengan subtotal + ongkir (tanpa pajak)');
 
 $pickup = $pricing->calculate([['price' => 10000, 'quantity' => 1]], ['shipping_fee' => 7000, 'tax_rate' => 10], 'PICKUP');
 expect($pickup['shipping_fee'] === 0, 'pickup tidak memakai ongkir antar');
@@ -104,9 +105,6 @@ expect($invalidQty, 'quantity 0 ditolak');
 $invalidPrice = false;
 try { $pricing->calculate([['price' => -1, 'quantity' => 1]], ['tax_rate' => 10], 'PICKUP'); } catch (InvalidArgumentException) { $invalidPrice = true; }
 expect($invalidPrice, 'harga negatif ditolak');
-$invalidTax = false;
-try { $pricing->calculate([['price' => 1000, 'quantity' => 1]], ['tax_rate' => 150], 'PICKUP'); } catch (InvalidArgumentException) { $invalidTax = true; }
-expect($invalidTax, 'tarif pajak >100 ditolak');
 $delivery = $pricing->calculate([['price' => 10000, 'quantity' => 1]], ['shipping_fee' => 5000, 'tax_rate' => 10], 'DELIVERY');
 expect($delivery['shipping_fee'] === 5000, 'ongkir hanya untuk DELIVERY');
 

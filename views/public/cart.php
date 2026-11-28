@@ -66,7 +66,7 @@ $money = static fn ($n) => 'Rp' . number_format((int) $n, 0, ',', '.');
                 <tbody>
                     <tr><td>Subtotal</td><td class="bold"><?= e($money($totals['subtotal'])) ?></td></tr>
                     <tr><td>Ongkir antar</td><td><?= e($money($totals['shipping_fee'])) ?></td></tr>
-                    <tr><td>Pajak (<?= e((string) $totals['tax_rate']) ?>%)</td><td><?= e($money($totals['tax_amount'])) ?></td></tr>
+                    
                     <tr><td class="bold">Total</td><td class="bold" style="color:var(--brand)"><?= e($money($totals['total'])) ?></td></tr>
                 </tbody>
             </table>

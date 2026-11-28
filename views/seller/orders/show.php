@@ -31,7 +31,6 @@ $canPay = in_array($seller['role'] ?? '', ['OWNER','MANAGER','CASHIER'], true);
             <?php if (!empty($order['notes'])): ?><tr><td>Catatan</td><td><?= e($order['notes']) ?></td></tr><?php endif; ?>
             <tr><td>Subtotal</td><td><?= e($money($order['subtotal'] ?? 0)) ?></td></tr>
             <tr><td>Ongkir</td><td><?= e($money($order['shipping_fee'] ?? 0)) ?></td></tr>
-            <tr><td>Pajak</td><td><?= e($money($order['tax_amount'] ?? 0)) ?></td></tr>
             <tr><td class="bold">Total</td><td class="bold" style="color:var(--brand)"><?= e($money($order['total'] ?? 0)) ?></td></tr>
         </tbody></table>
     </section>

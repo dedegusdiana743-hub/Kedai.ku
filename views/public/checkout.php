@@ -74,7 +74,7 @@ $paymentMethod = old('payment_method', 'COD');
             <?php endforeach; ?>
             <tr><td>Subtotal</td><td><?= e($money($totals['subtotal'])) ?></td></tr>
             <tr><td>Ongkir</td><td><?= e($money($totals['shipping_fee'])) ?></td></tr>
-            <tr><td>Pajak (<?= e((string) $totals['tax_rate']) ?>%)</td><td><?= e($money($totals['tax_amount'])) ?></td></tr>
+            
             <tr><td class="bold">Total</td><td class="bold" style="color:var(--brand)"><?= e($money($totals['total'])) ?></td></tr>
         </tbody></table>
         <p class="mt"><a class="btn btn-secondary btn-block" href="<?= e(url('/keranjang?slug=' . rawurlencode($slug))) ?>">Ubah keranjang</a></p>

@@ -117,9 +117,9 @@ function clearCart(){saveCart({});render();}
 function computeTotals(items,seller,deliveryType){
  var subtotal=0;items.forEach(function(i){subtotal+=i.price*i.quantity;});
  var shipping=(deliveryType==='DELIVERY')?(Number(seller.shipping_fee)||0):0;
- var taxRate=Number(seller.tax_rate);if(isNaN(taxRate))taxRate=10;if(taxRate<0)taxRate=0;if(taxRate>100)taxRate=100;
- var tax=Math.round(subtotal*taxRate/100);var total=subtotal+shipping+tax;
- return {subtotal:subtotal,shipping_fee:shipping,tax_rate:taxRate,tax_amount:tax,total:total};
+ // Tidak ada biaya pajak; total murni subtotal (+ ongkos antar bila ada).
+ var total=subtotal+shipping;
+ return {subtotal:subtotal,shipping_fee:shipping,tax_rate:0,tax_amount:0,total:total};
 }
 function cartItems(){var menu=loadMenu(),cart=loadCart(),items=[];for(var id in cart){var m=menu.filter(function(x){return x.id===Number(id);})[0];if(m&&m.is_available){items.push({id:m.id,name:m.name,price:m.price,quantity:Number(cart[id])||0,image_key:m.image_key});}}return items.filter(function(i){return i.quantity>0;});}
 
@@ -183,18 +183,18 @@ function renderHome(){
 }
 
 function renderCart(){
- var items=cartItems();var seller={shipping_fee:0,tax_rate:10};var totals=computeTotals(items,seller,'PICKUP');
+ var items=cartItems();var seller={shipping_fee:0,tax_rate:0};var totals=computeTotals(items,seller,'PICKUP');
  var rows=items.map(function(i){return '<tr><td data-label="Menu"><strong>'+esc(i.name)+'</strong></td><td data-label="Harga">'+rp(i.price)+'</td><td data-label="Jumlah"><div class="row"><input class="qty" type="number" min="1" max="99" value="'+i.quantity+'" data-qty="'+i.id+'"><button class="btn btn-secondary btn-sm" type="button" data-set="'+i.id+'">Ubah</button></div></td><td data-label="Subtotal">'+rp(i.price*i.quantity)+'</td><td data-label=""><button class="btn btn-danger btn-sm" type="button" data-rm="'+i.id+'">Hapus</button></td></tr>';}).join('');
  var html='<section class="page-header"><h1>Keranjang</h1><p class="muted">Kedai.ku</p></section><div id="flash"></div>';
  if(!items.length){html+='<div class="card empty"><strong>Keranjang kosong</strong><span>Belum ada menu yang ditambahkan.</span><div class="mt"><a class="btn btn-primary" href="#/">Pilih menu</a></div></div>';}
  else{html+='<div class="grid"><div class="table-wrapper"><table class="table-stack"><thead><tr><th>Menu</th><th>Harga</th><th>Jumlah</th><th>Subtotal</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
-   '<div class="card card-pad"><table><tbody><tr><td>Subtotal</td><td class="bold">'+rp(totals.subtotal)+'</td></tr><tr><td>Ongkir antar</td><td>'+rp(totals.shipping_fee)+'</td></tr><tr><td>Pajak ('+totals.tax_rate+'%)</td><td>'+rp(totals.tax_amount)+'</td></tr><tr><td class="bold">Total</td><td class="bold" style="color:var(--brand)">'+rp(totals.total)+'</td></tr></tbody></table>'+
+   '<div class="card card-pad"><table><tbody><tr><td>Subtotal</td><td class="bold">'+rp(totals.subtotal)+'</td></tr><tr><td>Ongkir antar</td><td>'+rp(totals.shipping_fee)+'</td></tr><tr><td class="bold">Total</td><td class="bold" style="color:var(--brand)">'+rp(totals.total)+'</td></tr></tbody></table>'+
    '<div class="mt row"><a class="btn btn-secondary" href="#/">Lanjut belanja</a><button class="btn btn-danger" type="button" id="clearCart">Kosongkan</button></div></div>'+
    /* ---- CHECKOUT (CO) lengkap di dalam Keranjang ---- */
    '<form class="card card-pad form mt" id="checkoutForm" novalidate aria-label="Pesan di keranjang"><h2>Pesan Sekarang</h2>'+
      '<div class="field"><label for="name">Nama pemesan <span aria-hidden="true">*</span></label><input id="name" name="name" type="text" required minlength="2" maxlength="120" autocomplete="name"></div>'+
      '<div class="field"><label for="notes">Catatan</label><textarea id="notes" name="notes" maxlength="500"></textarea></div>'+
-     '<table class="small"><tbody><tr><td>Subtotal</td><td class="bold">'+rp(totals.subtotal)+'</td></tr><tr><td>Pajak ('+totals.tax_rate+'%)</td><td>'+rp(totals.tax_amount)+'</td></tr><tr><td class="bold">Total</td><td class="bold" style="color:var(--brand)">'+rp(totals.total)+'</td></tr></tbody></table>'+
+     '<table class="small"><tbody><tr><td>Subtotal</td><td class="bold">'+rp(totals.subtotal)+'</td></tr><tr><td class="bold">Total</td><td class="bold" style="color:var(--brand)">'+rp(totals.total)+'</td></tr></tbody></table>'+
      '<button class="btn btn-primary btn-block" type="submit" id="placeOrder">Pesan Sekarang</button><p class="muted small center">Stok berkurang otomatis. Struk konfirmasi muncul langsung; tidak menunggu konfirmasi penjual.</p></form>'+
    '</div>';}
  app.innerHTML='<div class="container">'+html+'</div>';wire();renderFlash();
@@ -227,7 +227,7 @@ function placeOrder(){
  items.forEach(function(i){var m=menu.filter(function(x){return x.id===i.id;})[0];if(m&&m.stock!=null&&(Number(m.stock)||0)<i.quantity)errors.push('Stok '+m.name+' tidak mencukupi.');});
  if(errors.length){flash('error',errors.join(' '));return;}
 
- var totals=computeTotals(items,{shipping_fee:0,tax_rate:10},'PICKUP');
+ var totals=computeTotals(items,{shipping_fee:0,tax_rate:0},'PICKUP');
  var orderId=uid();var tok=token();
  var order={id:orderId,order_number:orderId,seller_name:'Kedai.ku',customer_name:name,notes:notes||null,
    subtotal:totals.subtotal,shipping_fee:totals.shipping_fee,tax_rate:totals.tax_rate,tax_amount:totals.tax_amount,total:totals.total,
@@ -253,7 +253,7 @@ function renderOrder(id){
    '<tr><td>Nama pemesan</td><td>'+esc(order.customer_name)+'</td></tr>'+
    '<tr><td>Status</td><td>'+esc(statusLabel(order.status))+'</td></tr>'+
    '<tr><td>Subtotal</td><td>'+rp(order.subtotal)+'</td></tr>'+
-   '<tr><td>Pajak ('+order.tax_rate+'%)</td><td>'+rp(order.tax_amount)+'</td></tr>'+
+   ''+
    '<tr><td class="bold">Total</td><td class="bold" style="color:var(--brand)">'+rp(order.total)+'</td></tr>'+
    '<tr><td>Pembayaran</td><td>'+esc(order.payment_method)+' · '+esc(order.payment_status)+'</td></tr>'+
   '</tbody></table>'+
