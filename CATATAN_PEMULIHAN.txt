@@ -1,0 +1,16 @@
+SUMBER LENGKAP TELAH DIRESTORE. Arsip sebelumnya hanya memuat 67 file datar; pemulihan menambahkan file yang hilang.
+
+Ditambahkan/diperbaiki:
+- src/bootstrap.php (env loader, timezone, error mode aman, PSR-4 autoloader tanpa wajib composer/vendor, session hardening + session_start, helper e/url/asset/redirect/old/remember_old/clear_old/csrf_field/csrf_token, App instance).
+- Bug namespace diperbaiki: PesanMenu\Core\Controller (bukan PesanMenu\Controllers), PesanMenu\Core\Mailer (bukan PesanMenu\Services); `use PesanMenu\Core\Controller;` di semua kontroler; `use PesanMenu\Core\Mailer;`.
+- Kelas hilang ditambahkan: PesanMenu\Services\CartService, PesanMenu\Contracts\PaymentGatewayInterface, PesanMenu\Exceptions\PaymentException.
+- composer.json (PSR-4; opsional; bootstrap punya fallback autoloader).
+- Tree views/ lengkap: layouts/main, home, public/*, seller/*, errors/403|404|405|419|500.
+- Aset frontend: public/assets/css/app.css, public/assets/js/app.js, public/assets/js/qris.js; viewport responsif; CSP-safe (tanpa inline JS; script-src 'self').
+- database/migrations/ + database/seed-menus.sql (kategori Makanan Berat / Cemilan-Makanan Ringan / Minuman + menu).
+- Keamanan: role ketat (menu/pengaturan/laporan OWNER-MANAGER), kategori delete aman + FK 23000, QRIS PENDING_PAYMENT tak bisa dikonfirmasi manual, pembandingan nominal integer (bukan float-equality), hardening upload $_FILES, session SameSite/httponly/secure/strict, display_errors=0.
+- Tests dipulihkan & diperluas (CartService, CSRF, escaping, flash/old, PaymentException, pricing edge, state machine, gateway interface). `php tests/run.php` & `RUN_INTEGRATION=1 php tests/integration.php` lulus (PHP 8.2 + MariaDB 10.4 lokal; produksi disarankan MySQL 8/MariaDB yang menegakkan CHECK).
+
+Masih diperlukan dari Anda:
+- Konfigurasi hosting PHP + MySQL + .env (jangan commit secret); HTTPS production. Catatan kriteria "deployed GitHub Pages": GitHub Pages STATIS tidak bisa menjalankan PHP/MySQL; pakai hosting PHP (Dockerfile/docker-compose/deploy disertakan) atau GitHub Pages hanya untuk dokumentasi. Tidak ada kode hilang yang direka; semua perubahan aditif.
+- Jangan upload .env atau kredensial.

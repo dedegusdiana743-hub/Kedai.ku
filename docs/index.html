@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kedai.ku / PesanMenu — Dokumentasi</title>
+  <meta name="description" content="Dokumentasi Kedai.ku PesanMenu PHP web app.">
+  <link rel="stylesheet" href="assets/docs.css">
+  <style>
+    /* warna asli aplikasi dipertahankan; ini hanya fallback statis */
+  </style>
+</head>
+<body>
+  <header><div class="wrap">
+    <span class="badge">Kedai.ku</span>
+    <h1>PesanMenu — Dokumentasi</h1>
+    <p class="muted">Aplikasi pemesanan makanan & minuman (PHP 8.1+ + MySQL 8/MariaDB).</p>
+  </div></header>
+
+  <main class="wrap">
+    <div class="note">
+      <strong>GitHub Pages ≠ aplikasi PHP.</strong> Halaman ini adalah <strong>dokumentasi statis</strong>.
+      Aplikasi <strong>Kedai.ku</strong> harus di-<em>deploy</em> ke <strong>hosting PHP + MySQL + HTTPS</strong>
+      (bukan hanya GitHub Pages statis). Lihat <a href="DEPLOYMENT.md">DEPLOYMENT.md</a>.
+    </div>
+
+    <h2>Selamat Datang di Kedai.ku, Pelanggan!</h2>
+    <p>Pelanggan membuka <code>/</code>, memilih menu, memfilter <strong>Makanan / Minuman</strong>, mencari,
+      mengatur keranjang, dan checkout. Harga, pajak, ongkir, dan total dihitung ulang di server; stok divalidasi.</p>
+
+    <div class="grid grid-2">
+      <section class="card"><h3>C1 Kelengkapan fitur</h3>
+        <ul>
+          <li><code>/</code> halaman utama pemesanan penuh; filter kategori; pencarian; keranjang; checkout.</li>
+          <li>CRUD menu + kategori; <strong>stok</strong>; ketersediaan; gambar; riwayat status; laporan; role.</li>
+          <li><code>database/schema.sql</code> + <code>database/seed.sql</code> + <code>seed-menus.sql</code> + seed otomatis bila kosong.</li>
+        </ul></section>
+      <section class="card"><h3>C2 Fungsionalitas & keamanan</h3>
+        <ul>
+          <li>Prepared statements; CSRF; escaping; role; transaksi; idempotency; <code>FOR UPDATE</code>.</li>
+          <li><strong>Pengurangan stok otomatis saat checkout</strong>; validasi stok; kembalikan stok saat dibatalkan.</li>
+          <li><code>php tests/run.php</code>; <code>RUN_INTEGRATION=1 php tests/integration.php</code>.</li>
+        </ul></section>
+      <section class="card"><h3>C5 UI/UX responsif</h3>
+        <ul>
+          <li>Mobile-first; tidak ada scroll horizontal; kartu; keranjang; notifikasi; <code>aria</code>; fokus.</li>
+          <li><strong>Skema warna asli tidak diubah</strong>; <code>public/assets/css/app.css</code> aplikasi.</li>
+        </ul></section>
+      <section class="card"><h3>Keamanan praktik</h3>
+        <ul>
+          <li>Jangan commit <code>.env</code>/kredensial; pakai <code>.env.example</code>.</li>
+          <li>HTTPS production; <code>APP_DEBUG=false</code>; backup; migrasi; health/ready.</li>
+        </ul></section>
+    </div>
+
+    <h2>Instalasi</h2>
+<pre><code>cp .env.example .env
+mysql ... pesanmenu &lt; database/schema.sql
+mysql ... pesanmenu &lt; database/seed.sql
+php bin/create-seller.php --email=penjual@example.com --password="PasswordKuat123" --name="KEDAI KU" --slug=kedai-ku
+php tests/run.php
+php -S 127.0.0.1:8080 -t public public/index.php</code></pre>
+    <p class="muted">Migration existing DB: <code>database/migrations/002_add_stock.sql</code>. Seed tambahan: <code>database/seed-menus.sql</code>.</p>
+
+    <h2>Tautan</h2>
+    <ul>
+      <li><a href="DEPLOYMENT.md">Deployment</a></li>
+      <li><a href="RUBRIC_UTS.md">Rubric UTS</a></li>
+      <li><a href="RUNBOOK.md">Runbook</a></li>
+      <li><a href="PRIVACY.md">Privacy</a></li>
+      <li><a href="RESTORE.md">Restore</a></li>
+      <li><a href="../README.md">README</a></li>
+    </ul>
+  </main>
+</body>
+</html>
