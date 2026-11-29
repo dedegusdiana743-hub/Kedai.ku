@@ -414,26 +414,25 @@
     function cartTotal(){ return cart.reduce((n,c)=>n+c.price*c.qty,0); }
 
     function renderCartReceipt(){
-      const total=cartTotal();
       if(!cartReceiptEl) return;
       if(cart.length===0){ cartReceiptEl.innerHTML=''; return; }
-      let rows='';
+      let subtotalMenu=0, addTotal=0;
       cart.forEach(c=>{
-        const base = (c.basePrice!=null?c.basePrice:c.price) ;
-        const addL = Number(c.addLevel)||0;
-        const addT = Number(c.addTopping)||0;
-        rows += `<tr><td class="ri-name" colspan="2">${esc(c.name)} <span class="muted">x${c.qty}</span></td></tr>`;
-        rows += `<tr><td class="muted">Harga menu</td><td class="r">${rp(base)}${esc(c.unit||'')}</td></tr>`;
-        if(addL>0) rows += `<tr><td class="muted">Tambahan ${esc(c.level||'Level 3/4')}</td><td class="r add">+${rp(addL)}</td></tr>`;
-        if(addT>0) rows += `<tr><td class="muted">Tambahan Topping${c.toppings&&c.toppings.length?(' ('+esc(c.toppings.join(', '))+')'):''}</td><td class="r add">+${rp(addT)}</td></tr>`;
-        rows += `<tr class="ri-sub"><td class="muted">Item total</td><td class="r">${rp(c.price*c.qty)}</td></tr>`;
+        const qty=Number(c.qty)||0;
+        const base=(c.basePrice!=null?Number(c.basePrice):Number(c.price))||0;
+        const addL=Number(c.addLevel)||0;
+        const addT=Number(c.addTopping)||0;
+        subtotalMenu += base * qty;          // total harga dasar semua item
+        addTotal += (addL + addT) * qty;     // total biaya tambahan level 3-4 + topping
       });
-      cartReceiptEl.innerHTML =
-        `<div class="receipt-box"><h4>Rincian Struk Pesanan</h4><table class="receipt-table"><tbody>${rows}</tbody></table>` +
-        `<div class="receipt-total"><span>Total</span><span id="grandTotal">${rp(total)}</span></div></div>`;
+      const total=subtotalMenu + addTotal;
+      let html=`<div class="receipt-box"><h4>Rincian Struk Pesanan</h4><table class="receipt-table"><tbody>`;
+      html += `<tr><td>Subtotal Menu</td><td class="r">${rp(subtotalMenu)}</td></tr>`;
+      if(addTotal>0) html += `<tr><td>Tambahan Level / Topping</td><td class="r add">+${rp(addTotal)}</td></tr>`;
+      html += `</tbody></table><div class="receipt-total"><span>Total</span><span id="grandTotal">${rp(total)}</span></div></div>`;
+      cartReceiptEl.innerHTML=html;
     }
-
-    function updateCart(){
+function updateCart(){
       const count=cartQty(); cartCountEl.textContent=count>0?String(count):'';
       checkoutBtn.disabled=cart.length===0;
       if(cart.length===0){ cartItemsEl.innerHTML=`<p class="empty-cart">Keranjang masih kosong.<br>Pilih menu untuk menambahkan.</p>`; renderCartReceipt(); return; }
