@@ -51,8 +51,8 @@
     .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:32px}
     @media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}} @media(min-width:960px){.grid{grid-template-columns:repeat(4,1fr)}}
     .card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow)}
-    .card-media{background:var(--card);aspect-ratio:4/3;position:relative}
-    .card-media svg{width:100%;height:100%}
+    .card-media{background:var(--card);aspect-ratio:4/3;position:relative;width:100%;height:180px;overflow:hidden}
+    .card-media svg{width:100%;height:100%}.card-media img.card-img{width:100%;height:180px;object-fit:cover;object-position:center;display:block}
     .best{position:absolute;top:10px;left:10px;background:var(--primary);color:var(--gold);font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;letter-spacing:.3px;box-shadow:0 1px 4px rgba(0,0,0,.18)}
     .card-body{background:var(--bg);padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
     .card-title{margin:0;font-weight:700;font-size:18px;color:var(--title);line-height:1.3}
@@ -90,7 +90,7 @@
     .cart-items{padding:8px 16px}
     .empty-cart{color:var(--desc);text-align:center;padding:32px 8px;font-size:14px}
     .cart-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
-    .ci-media{width:56px;height:56px;border-radius:10px;overflow:hidden;flex:0 0 auto;background:var(--card)} .ci-media svg{width:100%;height:100%}
+    .ci-media{width:56px;height:56px;border-radius:10px;overflow:hidden;flex:0 0 auto;background:var(--card)} .ci-media svg{width:100%;height:100%}.ci-media img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
     .ci-info{flex:1;min-width:0}
     .ci-title{font-weight:600;font-size:14px;color:var(--title);margin:0}
     .ci-opts{font-size:12px;color:var(--desc);margin:2px 0 0}
@@ -293,7 +293,37 @@
       mk('mn-nutri-jeruk-nipis','Minuman','Nutrisari Jeruk Nipis',4000,'Nutrisari jeruk nipis.',false,{}, 'nutri')
     ];
 
-    /* ---------- helpers ---------- */
+    /* Foto menu dari folder img/ (nama file persis, case-sensitive). Kosong -> SVG bawaan. */
+    const MENU_IMG = {
+      'mb-ayam-geprek-ijo': 'img/ayam geprek sambel ijo.jpg',
+      'mb-ayam-geprek-merah': 'img/ayam geprek sambal merah.jpg',
+      'mb-mie-goreng': 'img/mie goreng.png',
+      'mb-bakso-mercon': 'img/baso mercon.jpg',
+      'mb-ceker-mercon': 'img/ceker mercon.jpg',
+      'cm-tempe-mendoan': 'img/tempe mendoan.jpeg',
+      'cm-risol': 'img/risol.jpeg',
+      'cm-pisang-coklat': 'img/pisang coklat.jpg',
+      'cm-roti-bakar': 'img/roti bakar.jpg',
+      'cm-takoyaki': 'img/takoyaki.jpg',
+      'cm-tempura-mercon': 'img/tempura mercon.jpg',
+      'cm-basreng': 'img/basreng chili oil.png',
+      'mn-es-teh': 'img/es teh.png',
+      'mn-teh-hangat': 'img/teh hangat.jpg',
+      'mn-es-jeruk': 'img/es jeruk.jpg',
+      'mn-jeruk-hangat': 'img/jeruk hangat.jpg',
+      'mn-teh-tarik': 'img/teh tarik.png',
+      'mn-matcha-latte': 'img/matcha latte.jpg',
+      'mn-air-mineral': 'img/air mineral.jpg'
+    };
+    function menuMedia(id, kind, label){
+      const src = MENU_IMG[id];
+      const fallback = svgFood(kind||'', label||'');
+      if(!src) return fallback;
+      const fallbackSrc = 'data:image/svg+xml;utf8,' + encodeURIComponent(fallback);
+      return `<img class="card-img" src="${esc(src)}" alt="${esc(label||'')}" loading="lazy" data-fallback="${esc(fallbackSrc)}" onerror="this.onerror=null;this.src=this.dataset.fallback;">`;
+    }
+
+/* ---------- helpers ---------- */
     const rp = n => 'Rp' + (Math.round(Number(n)||0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
     function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
     const grid = document.getElementById('menuGrid');
@@ -328,7 +358,7 @@
             PISANG_TOPPINGS.map(t=>`<label class="topping"><input type="checkbox" data-topping="${t.id}"><span>${esc(t.name)}</span><span class="add">+Rp1.000</span></label>`).join('') + `</div>`;
         }
         return `<article class="card" data-id="${esc(m.id)}">
-          <div class="card-media">${m.best?'<span class="best">Best Seller</span>':''}${svgFood(m.kind, m.name)}</div>
+          <div class="card-media">${m.best?'<span class="best">Best Seller</span>':''}${menuMedia(m.id, m.kind, m.name)}</div>
           <div class="card-body">
             <h2 class="card-title">${esc(m.name)}</h2>
             <p class="card-desc">${esc(m.desc)}</p>
@@ -441,7 +471,7 @@ function updateCart(){
       if(cart.length===0){ cartItemsEl.innerHTML=`<p class="empty-cart">Keranjang masih kosong.<br>Pilih menu untuk menambahkan.</p>`; renderCartReceipt(); return; }
       cartItemsEl.innerHTML = cart.map(c=>`
         <div class="cart-item" data-key="${esc(c.key)}">
-          <div class="ci-media">${svgFood(c.kind||'', c.baseName||c.name)}</div>
+          <div class="ci-media">${menuMedia(c.id, c.kind||'', c.baseName||c.name)}</div>
           <div class="ci-info">
             <p class="ci-title">${esc(c.name)}</p>
             ${c.opts?`<p class="ci-opts">${esc(c.opts)}</p>`:''}
