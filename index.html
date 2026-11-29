@@ -189,7 +189,7 @@
         <div class="cart-items" id="cartItems"></div>
         <div class="drawer-foot">
         <div class="cust">
-          <label for="custName">Nama Pemesan <span class="req">*</span></label>
+          <label for="custName">Nama Pembeli <span class="req">*</span></label>
           <input id="custName" type="text" placeholder="mis. Budi" autocomplete="name" />
           <label for="custNote">Catatan Tambahan</label>
           <textarea id="custNote" placeholder="mis. tanpa sambal, ekstra saus…"></textarea>
@@ -354,7 +354,7 @@
             ROTI_FLAVORS.map((f,i)=>`<button type="button" class="chip${i===0?' selected':''}" data-value="${esc(f)}">${esc(f)}</button>`).join('') + `</div></div>`;
         }
         if(m.toppings){
-          optsHtml += `<div class="opts"><div class="opt-label">Tambahan Topping (opsional, +Rp1.000)</div>` +
+          optsHtml += `<div class="opts"><div class="opt-label">Tambahan topping +Rp1.000</div>` +
             PISANG_TOPPINGS.map(t=>`<label class="topping"><input type="checkbox" data-topping="${t.id}"><span>${esc(t.name)}</span><span class="add">+Rp1.000</span></label>`).join('') + `</div>`;
         }
         return `<article class="card" data-id="${esc(m.id)}">
@@ -428,7 +428,7 @@
       const unitPrice = m.price + extra + levelExtra;
       const variantKey = `${m.id}|${level||''}|${flavor||''}|${[...toppings].sort().join(',')}`;
       const optsLabel = [level, flavor, toppingNames.length?('Topping: '+toppingNames.join(', ')):null].filter(Boolean).join(' • ');
-      const nameSuffix = [level, flavor].filter(Boolean).join(' ');
+      const nameSuffix = [level, flavor, ...toppingNames].filter(Boolean).join(' ');
 
       const existing = cart.find(c=>c.key===variantKey);
       if(existing){ existing.qty += 1; }
@@ -511,20 +511,15 @@ cartItemsEl.addEventListener('click', e=>{
       return { name, note, lines, total };
     }
 
-    /* WhatsApp message */
+    /* WhatsApp message — ringkas: Nama Pembeli, Daftar Pesanan, Catatan (opsional), Total Harga */
     function waMessage(order){
-      let msg = `Halo ${STORE_NAME}, saya ingin memesan:\n`;
-      msg += `Nama Pemesan: ${order.name}\n`;
-      msg += `---\n`;
+      let msg = `Nama Pembeli: ${order.name}\n`;
+      msg += `Daftar Pesanan:\n`;
       order.lines.forEach(l=>{
         msg += `- ${l.name} x${l.qty}${l.unit||''}\n`;
-        msg += `  Harga menu: ${rp(l.basePrice)}${l.unit||''}\n`;
-        if(l.addLevel>0) msg += `  Tambahan ${l.level||'Level 3/4'}: +${rp(l.addLevel)}\n`;
-        if(l.addTopping>0) msg += `  Tambahan Topping${l.toppings&&l.toppings.length?(' ('+l.toppings.join(', ')+')'):''}: +${rp(l.addTopping)}\n`;
-        msg += `  Item total: ${rp(l.subtotal)}\n`;
       });
-      msg += `---\nTotal: ${rp(order.total)}\n`;
       if(order.note) msg += `Catatan Tambahan: ${order.note}\n`;
+      msg += `Total Harga: ${rp(order.total)}\n`;
       return msg;
     }
     function openWhatsApp(order){
@@ -536,7 +531,7 @@ cartItemsEl.addEventListener('click', e=>{
       if(cart.length===0) return;
       const nameEl=document.getElementById('custName');
       const name=(nameEl.value||'').trim();
-      if(!name){ toast('Nama Pemesan wajib diisi'); nameEl.focus(); return; }
+      if(!name){ toast('Nama Pembeli wajib diisi'); nameEl.focus(); return; }
       openWhatsApp(buildOrder());
     });
 /* ---------- toast ---------- */
