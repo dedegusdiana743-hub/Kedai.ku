@@ -56,7 +56,7 @@
     .best{position:absolute;top:10px;left:10px;background:var(--primary);color:var(--gold);font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;letter-spacing:.3px;box-shadow:0 1px 4px rgba(0,0,0,.18)}
     .card-body{background:var(--bg);padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
     .card-title{margin:0;font-weight:700;font-size:18px;color:var(--title);line-height:1.3}
-    .card-desc{margin:0;font-weight:400;font-size:14px;color:var(--desc)}
+    .card-desc{margin:0;font-weight:400;font-size:14px;color:var(--desc);white-space:pre-line}
     .card-price{font-weight:600;font-size:16px;color:var(--price)}
     .pcs{font-size:13px;font-weight:500;color:var(--desc)}
 
@@ -265,16 +265,16 @@
       mk('mb-ayam-geprek-ijo','Makanan Berat','Ayam Geprek Sambal Ijo',10000,'Ayam goreng geprek sambal ijo.',true,{}, 'chicken'),
       mk('mb-ayam-geprek-merah','Makanan Berat','Ayam Geprek Sambal Merah',10000,'Ayam goreng geprek sambal merah.',true,{}, 'chicken'),
       mk('mb-mie-goreng','Makanan Berat','Mie Goreng',8000,'Mie goreng dengan bumbu kuah.',false,{}, 'noodle'),
-      mk('mb-bakso-mercon','Makanan Berat','Bakso Mercon',10000,'Bakso pedas mercon.',true,{ requiresLevel:true }, 'meatball'),
-      mk('mb-ceker-mercon','Makanan Berat','Ceker Mercon',10000,'Ceker ayam pedas mercon.',true,{ requiresLevel:true }, 'foot'),
+      mk('mb-bakso-mercon','Makanan Berat','Bakso Mercon',10000,'Bakso pedas mercon.\nLevel 3 & 4 tambahan +Rp1.000',true,{ requiresLevel:true }, 'meatball'),
+      mk('mb-ceker-mercon','Makanan Berat','Ceker Mercon',10000,'Ceker ayam pedas mercon.\nLevel 3 & 4 tambahan +Rp1.000',true,{ requiresLevel:true }, 'foot'),
 
       // B. Camilan
-      mk('cm-tempe-mendoan','Camilan','Tempe Mendoan',1000,'Tempe mendoan goreng. / pcs',false,{ unit:'/ pcs' }, 'tempe'),
-      mk('cm-risol','Camilan','Risol',1000,'Risol goreng. / pcs',false,{ unit:'/ pcs' }, 'risol'),
+      mk('cm-tempe-mendoan','Camilan','Tempe Mendoan',1000,'Tempe mendoan goreng.',false,{ unit:'/ pcs' }, 'tempe'),
+      mk('cm-risol','Camilan','Risol',1000,'Risol goreng.',false,{ unit:'/ pcs' }, 'risol'),
       mk('cm-pisang-coklat','Camilan','Pisang Coklat',5000,'Pisang coklat hangat.',false,{ toppings:true }, 'banana'),
       mk('cm-roti-bakar','Camilan','Roti Bakar',3000,'Roti bakar dengan rasa pilihan.',true,{ requiresFlavor:true }, 'bread'),
       mk('cm-takoyaki','Camilan','Takoyaki',5000,'Takoyaki goreng keju.',false,{}, 'takoyaki'),
-      mk('cm-tempura-mercon','Camilan','Tempura Mercon',10000,'Tempura pedas mercon.',true,{ requiresLevel:true }, 'tempura'),
+      mk('cm-tempura-mercon','Camilan','Tempura Mercon',10000,'Tempura pedas mercon.\nLevel 3 & 4 tambahan +Rp1.000',true,{ requiresLevel:true }, 'tempura'),
       mk('cm-basreng','Camilan','Basreng Chili Oil',8000,'Basreng dengan chili oil.',true,{}, 'basreng'),
 
       // C. Minuman
@@ -346,8 +346,8 @@
         const baseUnit = m.unit ? ` <span class="pcs">${esc(m.unit)}</span>` : '';
         let optsHtml = '';
         if(m.requiresLevel){
-          optsHtml += `<div class="opts"><div class="opt-label">Level Pedas <span class="req">*wajib</span> <span class="add">Level 3 &amp; 4 +Rp1.000</span></div><div class="chip-row" data-kind="level">` +
-            LEVELS.map((l,i)=>`<button type="button" class="chip${i===0?' selected':''}" data-value="${esc(l)}">${esc(l)}${levelAdd(l)>0?' +Rp1.000':''}</button>`).join('') + `</div></div>`;
+          optsHtml += `<div class="opts"><div class="opt-label">Level Pedas <span class="req">*wajib</span></div><div class="chip-row" data-kind="level">` +
+            LEVELS.map((l,i)=>`<button type="button" class="chip${i===0?' selected':''}" data-value="${esc(l)}">${esc(l)}</button>`).join('') + `</div></div>`;
         }
         if(m.requiresFlavor){
           optsHtml += `<div class="opts"><div class="opt-label">Varian Rasa <span class="req">*wajib</span></div><div class="chip-row" data-kind="flavor">` +
