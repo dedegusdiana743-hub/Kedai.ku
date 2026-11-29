@@ -257,7 +257,7 @@
     }
 
     /* ---------- data menu asli ---------- */
-    function mk(id,cat,name,price,desc,best,opts,kind){ return Object.assign({id,cat,name,price,desc,best:!!best,kind}, opts||{}); }
+    function mk(id,cat,name,price,desc,best,opts,kind){ return Object.assign({id,cat,name,price,desc,bestSeller:!!best,best:!!best,kind}, opts||{}); }
 
     const MENUS = [
       // A. Makanan Berat
@@ -272,18 +272,18 @@
       mk('cm-tempe-mendoan','Camilan','Tempe Mendoan',1000,'Tempe mendoan goreng.',false,{ unit:'/ pcs' }, 'tempe'),
       mk('cm-risol','Camilan','Risol',1000,'Risol goreng.',false,{ unit:'/ pcs' }, 'risol'),
       mk('cm-pisang-coklat','Camilan','Pisang Coklat',5000,'Pisang coklat hangat.',false,{ toppings:true }, 'banana'),
-      mk('cm-roti-bakar','Camilan','Roti Bakar',3000,'Roti bakar dengan rasa pilihan.',true,{ requiresFlavor:true }, 'bread'),
+      mk('cm-roti-bakar','Camilan','Roti Bakar',3000,'Roti bakar dengan rasa pilihan.',false,{ requiresFlavor:true }, 'bread'),
       mk('cm-takoyaki','Camilan','Takoyaki',5000,'Takoyaki goreng keju.',false,{}, 'takoyaki'),
-      mk('cm-tempura-mercon','Camilan','Tempura Mercon',10000,'Tempura pedas mercon.\nLevel 3 & 4 tambahan +Rp1.000',true,{ requiresLevel:true }, 'tempura'),
+      mk('cm-tempura-mercon','Camilan','Tempura Mercon',10000,'Tempura pedas mercon.\nLevel 3 & 4 tambahan +Rp1.000',false,{ requiresLevel:true }, 'tempura'),
       mk('cm-basreng','Camilan','Basreng Chili Oil',8000,'Basreng dengan chili oil.',true,{}, 'basreng'),
 
       // C. Minuman
-      mk('mn-es-teh','Minuman','Es Teh',3000,'Teh manis dingin.',true,{}, 'tea'),
+      mk('mn-es-teh','Minuman','Es Teh',3000,'Teh manis dingin.',false,{}, 'tea'),
       mk('mn-teh-hangat','Minuman','Teh Hangat',2000,'Teh manis hangat.',false,{}, 'tea'),
       mk('mn-es-jeruk','Minuman','Es Jeruk',6000,'Jeruk peras dingin.',false,{}, 'orange'),
       mk('mn-jeruk-hangat','Minuman','Jeruk Hangat',5000,'Jeruk peras hangat.',false,{}, 'orange'),
-      mk('mn-teh-tarik','Minuman','Teh Tarik',6000,'Teh tarik khas.',true,{}, 'tea'),
-      mk('mn-matcha-latte','Minuman','Matcha Latte',15000,'Matcha latte lembut.',true,{}, 'matcha'),
+      mk('mn-teh-tarik','Minuman','Teh Tarik',6000,'Teh tarik khas.',false,{}, 'tea'),
+      mk('mn-matcha-latte','Minuman','Matcha Latte',15000,'Matcha latte lembut.',false,{}, 'matcha'),
       mk('mn-air-mineral','Minuman','Air Mineral',3000,'Air mineral botol.',false,{}, 'water'),
       mk('mn-nutri-jeruk-peras','Minuman','Nutrisari Jeruk Peras',4000,'Nutrisari jeruk peras.',false,{}, 'nutri'),
       mk('mn-nutri-blewah','Minuman','Nutrisari Blewah',4000,'Nutrisari blewah.',false,{}, 'nutri'),
@@ -355,10 +355,10 @@
         }
         if(m.toppings){
           optsHtml += `<div class="opts"><div class="opt-label">Tambahan topping +Rp1.000</div>` +
-            PISANG_TOPPINGS.map(t=>`<label class="topping"><input type="checkbox" data-topping="${t.id}"><span>${esc(t.name)}</span><span class="add">+Rp1.000</span></label>`).join('') + `</div>`;
+            PISANG_TOPPINGS.map(t=>`<label class="topping"><input type="checkbox" data-topping="${t.id}"><span>${esc(t.name)}</span></label>`).join('') + `</div>`;
         }
         return `<article class="card" data-id="${esc(m.id)}">
-          <div class="card-media">${m.best?'<span class="best">Best Seller</span>':''}${menuMedia(m.id, m.kind, m.name)}</div>
+          <div class="card-media">${m.bestSeller?'<span class="best">Best Seller</span>':''}${menuMedia(m.id, m.kind, m.name)}</div>
           <div class="card-body">
             <h2 class="card-title">${esc(m.name)}</h2>
             <p class="card-desc">${esc(m.desc)}</p>
