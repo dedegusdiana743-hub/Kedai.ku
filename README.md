@@ -1,3 +1,9 @@
+# Kedai.ku (PesanMenu)
+
+**Katalog pemesanan standalone** tersedia di **root `index.html`** (GitHub Pages): brand **Kedai.ku**, WhatsApp **6285771106362**, menu lengkap + **Best Seller**, kategori **Semua / Makanan Berat / Camilan / Minuman**, pencarian, **Level Pedas (Level 3 & 4 +Rp1.000; Bakso Mercon, Ceker Mercon, Tempura Mercon)**, **Varian Rasa (Roti Bakar)**, **Topping Pisang Coklat (+Rp1.000; Keju, Oreo, Choco Chips, Bubuk Milo)**, **Rincian Struk Pesanan** real-time, **Nama Pemesan** + **Catatan Tambahan**, **Pesan Sekarang** → `wa.me/6285771106362`, `localStorage`. **Total murni harga, tanpa pajak.** Halaman ini **tidak merusak backend PHP** di `public/`. (Folder `kedai-web/` dihapus.)
+
+---
+
 # PesanMenu
 
 Aplikasi web mobile untuk pemesanan makanan dan minuman tanpa login pelanggan. Pelanggan membuka link toko, memilih menu, dan melakukan checkout; penjual mengelola toko, menu, dan pesanan dari dashboard.

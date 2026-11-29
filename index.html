@@ -114,7 +114,21 @@
     .btn-secondary:hover{background:var(--card)}
     .note{font-size:12px;color:var(--desc);text-align:center;margin-top:8px}
 
-    /* Receipt */
+    /* Rincian struk langsung di keranjang */
+.receipt-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin:12px 0}
+.receipt-box h4{margin:0 0 8px;font-size:14px;color:var(--title)}
+.receipt-table{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0}
+.receipt-table td{padding:4px 0;vertical-align:top}
+.receipt-table .r{text-align:right;white-space:nowrap}
+.receipt-table .muted{color:var(--desc);font-size:12px}
+.receipt-table .add{color:var(--price);font-weight:600}
+.receipt-table .ri-name{font-weight:600;color:var(--title);padding-top:8px}
+.receipt-table .ri-sub{border-bottom:1px solid var(--border)}
+.receipt-table .ri-sub td{padding-bottom:8px}
+.receipt-total{display:flex;justify-content:space-between;font-weight:700;font-size:16px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border)}
+.req{color:var(--hot)}
+
+/* Receipt */
     .receipt{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px}
     .receipt.open{display:flex}
     .receipt-card{background:var(--bg);border-radius:var(--radius);max-width:420px;width:100%;max-height:88vh;overflow-y:auto;padding:20px;border:1px solid var(--border)}
@@ -173,29 +187,23 @@
       <div class="cart-items" id="cartItems"></div>
       <div class="drawer-foot">
         <div class="cust">
-          <label for="custName">Nama Pemesan / No. Meja</label>
-          <input id="custName" type="text" placeholder="mis. Budi / Meja 3" />
+          <label for="custName">Nama Pemesan <span class="req">*</span></label>
+          <input id="custName" type="text" placeholder="mis. Budi" autocomplete="name" />
           <label for="custNote">Catatan Tambahan</label>
           <textarea id="custNote" placeholder="mis. tanpa sambal, ekstra saus…"></textarea>
         </div>
-        <div class="totals-row"><span>Subtotal</span><span id="subtotal">Rp0</span></div>
-        <div class="totals-row total"><span>Total Bayar</span><span id="grandTotal">Rp0</span></div>
+        
+        <!-- Rincian Struk Pesanan langsung (real-time) --><div id="cartReceipt"></div>
         <div class="actions">
-          <button class="btn-checkout" id="checkoutWa" disabled>Pesan via WhatsApp</button>
-          <button class="btn-secondary" id="simulate" disabled>Simulasi Struk Pesanan</button>
+          <button class="btn-checkout" id="checkoutWa" disabled>Pesan Sekarang</button>
+          
         </div>
         <p class="note">Total murni harga item + topping, tanpa biaya pajak.</p>
       </div>
     </aside>
   </div>
 
-  <div class="receipt" id="receipt" aria-hidden="true"><div class="receipt-card" role="dialog" aria-modal="true" aria-label="Struk pesanan">
-    <h3>Struk Pesanan (Simulasi)</h3><p class="sub" id="receiptMeta"></p>
-    <div id="receiptBody"></div>
-    <div class="actions"><button class="btn-checkout" id="receiptWa">Pesan via WhatsApp</button><button class="btn-secondary" id="receiptClose">Tutup</button></div>
-  </div></div>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     /* =====================================================================
@@ -207,6 +215,9 @@
     const STORE_NAME = 'Kedai.ku';
     const CART_KEY = 'kedaiku_root_cart_v1';
     const LEVELS = ['Level 1','Level 2','Level 3','Level 4'];
+    // Level Pedas: Level 1 & 2 harga dasar; Level 3 & 4 +Rp1.000 (Bakso Mercon, Ceker Mercon, Tempura Mercon).
+    const LEVEL_ADD = { 'Level 3':1000, 'Level 4':1000 };
+    function levelAdd(level){ return LEVEL_ADD[level] || 0; }
     const ROTI_FLAVORS = ['Coklat','Matcha','Tiramisu','Nanas','Strawberry'];
     const PISANG_TOPPINGS = [
       { id:'keju', name:'Keju', add:1000 },
@@ -302,8 +313,8 @@
         const baseUnit = m.unit ? ` <span class="pcs">${esc(m.unit)}</span>` : '';
         let optsHtml = '';
         if(m.requiresLevel){
-          optsHtml += `<div class="opts"><div class="opt-label">Level Pedas <span class="req">*wajib</span></div><div class="chip-row" data-kind="level">` +
-            LEVELS.map((l,i)=>`<button type="button" class="chip${i===0?' selected':''}" data-value="${esc(l)}">${esc(l)}</button>`).join('') + `</div></div>`;
+          optsHtml += `<div class="opts"><div class="opt-label">Level Pedas <span class="req">*wajib</span> <span class="add">Level 3 &amp; 4 +Rp1.000</span></div><div class="chip-row" data-kind="level">` +
+            LEVELS.map((l,i)=>`<button type="button" class="chip${i===0?' selected':''}" data-value="${esc(l)}">${esc(l)}${levelAdd(l)>0?' +Rp1.000':''}</button>`).join('') + `</div></div>`;
         }
         if(m.requiresFlavor){
           optsHtml += `<div class="opts"><div class="opt-label">Varian Rasa <span class="req">*wajib</span></div><div class="chip-row" data-kind="flavor">` +
@@ -338,6 +349,7 @@
       const chip = e.target.closest('.chip');
       if(chip){
         const row = chip.parentElement; row.querySelectorAll('.chip').forEach(c=>c.classList.remove('selected')); chip.classList.add('selected');
+        if(row.dataset.kind==='level') updateCardPrice(chip.closest('.card'));
       }
     });
     grid.addEventListener('change', e=>{
@@ -347,8 +359,13 @@
       const id = card.dataset.id; const m = MENUS.find(x=>x.id===id); if(!m) return;
       const toppings = [...card.querySelectorAll('[data-topping]:checked')].map(t=>t.dataset.topping);
       const extra = toppings.reduce((sum,tid)=>sum + (PISANG_TOPPINGS.find(t=>t.id===tid)?.add||0), 0);
+      let levelExtra = 0;
+      if(m.requiresLevel){
+        const sel = card.querySelector('[data-kind="level"] .chip.selected');
+        levelExtra = sel ? levelAdd(sel.dataset.value) : 0;
+      }
       const unit = m.unit ? ` <span class="pcs">${esc(m.unit)}</span>` : '';
-      card.querySelector('[data-price]').innerHTML = rp(m.price + extra) + unit;
+      card.querySelector('[data-price]').innerHTML = rp(m.price + extra + levelExtra) + unit;
     }
 
     /* add to cart (with customization) */
@@ -374,14 +391,15 @@
         extra = toppings.reduce((sum,tid)=>sum + (PISANG_TOPPINGS.find(t=>t.id===tid)?.add||0), 0);
       }
 
-      const unitPrice = m.price + extra;
+      const levelExtra = levelAdd(level); // Level 3 & 4 +Rp1.000
+      const unitPrice = m.price + extra + levelExtra;
       const variantKey = `${m.id}|${level||''}|${flavor||''}|${[...toppings].sort().join(',')}`;
       const optsLabel = [level, flavor, toppingNames.length?('Topping: '+toppingNames.join(', ')):null].filter(Boolean).join(' • ');
       const nameSuffix = [level, flavor].filter(Boolean).join(' ');
 
       const existing = cart.find(c=>c.key===variantKey);
       if(existing){ existing.qty += 1; }
-      else { cart.push({ key:variantKey, id:m.id, name:m.name + (nameSuffix?(' '+nameSuffix):''), baseName:m.name, price:unitPrice, kind:m.kind, cat:m.cat, qty:1, opts:optsLabel, level, flavor, toppings:toppingNames, unit:m.unit||'' }); }
+      else { cart.push({ key:variantKey, id:m.id, name:m.name + (nameSuffix?(' '+nameSuffix):''), baseName:m.name, price:unitPrice, basePrice:m.price, addLevel:levelExtra, addTopping:extra, kind:m.kind, cat:m.cat, qty:1, opts:optsLabel, level, flavor, toppings:toppingNames, unit:m.unit||'' }); }
       saveCart(); updateCart();
       toast(m.name + (optsLabel?(' ('+optsLabel+')'):'') + ' ditambahkan');
     });
@@ -389,19 +407,36 @@
     /* ---------- render cart ---------- */
     const cartItemsEl=document.getElementById('cartItems');
     const cartCountEl=document.getElementById('cartCount');
-    const subtotalEl=document.getElementById('subtotal');
-    const grandTotalEl=document.getElementById('grandTotal');
+    const cartReceiptEl=document.getElementById('cartReceipt');
     const checkoutBtn=document.getElementById('checkoutWa');
-    const simulateBtn=document.getElementById('simulate');
 
     function cartQty(){ return cart.reduce((n,c)=>n+c.qty,0); }
     function cartTotal(){ return cart.reduce((n,c)=>n+c.price*c.qty,0); }
 
+    function renderCartReceipt(){
+      const total=cartTotal();
+      if(!cartReceiptEl) return;
+      if(cart.length===0){ cartReceiptEl.innerHTML=''; return; }
+      let rows='';
+      cart.forEach(c=>{
+        const base = (c.basePrice!=null?c.basePrice:c.price) ;
+        const addL = Number(c.addLevel)||0;
+        const addT = Number(c.addTopping)||0;
+        rows += `<tr><td class="ri-name" colspan="2">${esc(c.name)} <span class="muted">x${c.qty}</span></td></tr>`;
+        rows += `<tr><td class="muted">Harga menu</td><td class="r">${rp(base)}${esc(c.unit||'')}</td></tr>`;
+        if(addL>0) rows += `<tr><td class="muted">Tambahan ${esc(c.level||'Level 3/4')}</td><td class="r add">+${rp(addL)}</td></tr>`;
+        if(addT>0) rows += `<tr><td class="muted">Tambahan Topping${c.toppings&&c.toppings.length?(' ('+esc(c.toppings.join(', '))+')'):''}</td><td class="r add">+${rp(addT)}</td></tr>`;
+        rows += `<tr class="ri-sub"><td class="muted">Item total</td><td class="r">${rp(c.price*c.qty)}</td></tr>`;
+      });
+      cartReceiptEl.innerHTML =
+        `<div class="receipt-box"><h4>Rincian Struk Pesanan</h4><table class="receipt-table"><tbody>${rows}</tbody></table>` +
+        `<div class="receipt-total"><span>Total</span><span id="grandTotal">${rp(total)}</span></div></div>`;
+    }
+
     function updateCart(){
       const count=cartQty(); cartCountEl.textContent=count>0?String(count):'';
-      const total=cartTotal(); subtotalEl.textContent=rp(total); grandTotalEl.textContent=rp(total);
-      checkoutBtn.disabled=cart.length===0; simulateBtn.disabled=cart.length===0;
-      if(cart.length===0){ cartItemsEl.innerHTML=`<p class="empty-cart">Keranjang masih kosong.<br>Pilih menu untuk menambahkan.</p>`; return; }
+      checkoutBtn.disabled=cart.length===0;
+      if(cart.length===0){ cartItemsEl.innerHTML=`<p class="empty-cart">Keranjang masih kosong.<br>Pilih menu untuk menambahkan.</p>`; renderCartReceipt(); return; }
       cartItemsEl.innerHTML = cart.map(c=>`
         <div class="cart-item" data-key="${esc(c.key)}">
           <div class="ci-media">${svgFood(c.kind||'', c.baseName||c.name)}</div>
@@ -409,14 +444,13 @@
             <p class="ci-title">${esc(c.name)}</p>
             ${c.opts?`<p class="ci-opts">${esc(c.opts)}</p>`:''}
             <p class="ci-price">${rp(c.price)}${esc(c.unit||'')}</p>
-            <div class="qty"><button data-dec="${esc(c.key)}" aria-label="Kurangi">−</button><span>${c.qty}</span><button data-inc="${esc(c.key)}" aria-label="Tambah">+</button></div>
-            <p class="ci-line">Subtotal: ${rp(c.price*c.qty)}</p>
+            <div class="qty"><button data-dec="${esc(c.key)}" aria-label="Kurangi">-</button><span>${c.qty}</span><button data-inc="${esc(c.key)}" aria-label="Tambah">+</button></div>
             <button class="ci-remove" data-rm="${esc(c.key)}">Hapus</button>
           </div>
         </div>`).join('');
+      renderCartReceipt();
     }
-
-    cartItemsEl.addEventListener('click', e=>{
+cartItemsEl.addEventListener('click', e=>{
       const inc=e.target.closest('[data-inc]'); const dec=e.target.closest('[data-dec]'); const rm=e.target.closest('[data-rm]');
       if(inc) changeQty(inc.dataset.inc, +1); if(dec) changeQty(dec.dataset.dec, -1); if(rm) removeItem(rm.dataset.rm);
     });
@@ -430,27 +464,31 @@
     document.getElementById('cartBtn').addEventListener('click', openCart);
     document.getElementById('closeCart').addEventListener('click', closeCart);
     overlay.addEventListener('click', e=>{ if(e.target===overlay) closeCart(); });
-    document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeCart(); closeReceipt(); } });
+    document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeCart(); } });
     document.getElementById('heroCta').addEventListener('click', ()=>grid.scrollIntoView({behavior:'smooth'}));
 
     /* ---------- order building ---------- */
     function buildOrder(){
       const name=(document.getElementById('custName').value||'').trim();
       const note=(document.getElementById('custNote').value||'').trim();
-      const lines = cart.map(c=>({ name:c.name, opts:c.opts||'', qty:c.qty, unit:c.unit||'', price:c.price, subtotal:c.price*c.qty }));
+      const lines = cart.map(c=>({ name:c.name, opts:c.opts||'', qty:c.qty, unit:c.unit||'', price:c.price, basePrice:(c.basePrice!=null?c.basePrice:c.price), addLevel:Number(c.addLevel)||0, addTopping:Number(c.addTopping)||0, level:c.level||null, toppings:c.toppings||[], subtotal:c.price*c.qty }));
       const total = cartTotal();
-      return { name: name||'(tanpa nama)', note, lines, total };
+      return { name, note, lines, total };
     }
 
     /* WhatsApp message */
     function waMessage(order){
       let msg = `Halo ${STORE_NAME}, saya ingin memesan:\n`;
-      msg += `Nama Pemesan / No. Meja: ${order.name}\n`;
+      msg += `Nama Pemesan: ${order.name}\n`;
       msg += `---\n`;
       order.lines.forEach(l=>{
-        msg += `- ${l.name}${l.opts?(' ['+l.opts+']'):''} x${l.qty} = ${rp(l.subtotal)}${l.unit||''}\n`;
+        msg += `- ${l.name} x${l.qty}${l.unit||''}\n`;
+        msg += `  Harga menu: ${rp(l.basePrice)}${l.unit||''}\n`;
+        if(l.addLevel>0) msg += `  Tambahan ${l.level||'Level 3/4'}: +${rp(l.addLevel)}\n`;
+        if(l.addTopping>0) msg += `  Tambahan Topping${l.toppings&&l.toppings.length?(' ('+l.toppings.join(', ')+')'):''}: +${rp(l.addTopping)}\n`;
+        msg += `  Item total: ${rp(l.subtotal)}\n`;
       });
-      msg += `---\nTotal Bayar: ${rp(order.total)}\n`;
+      msg += `---\nTotal: ${rp(order.total)}\n`;
       if(order.note) msg += `Catatan Tambahan: ${order.note}\n`;
       return msg;
     }
@@ -459,26 +497,14 @@
       window.open(url,'_blank','noopener');
     }
 
-    checkoutBtn.addEventListener('click', ()=>{ if(cart.length===0) return; openWhatsApp(buildOrder()); });
-
-    /* ---------- simulasi struk ---------- */
-    const receipt=document.getElementById('receipt');
-    function renderReceipt(order){
-      document.getElementById('receiptMeta').textContent = `${STORE_NAME} • ${order.name}${order.note?' • Catatan: '+order.note:''}`;
-      let rows = order.lines.map(l=>`<tr><td>${esc(l.name)}${l.opts?`<div class="muted">${esc(l.opts)}</div>`:''}<div class="muted">${l.qty} × ${rp(l.price)}${esc(l.unit||'')}</div></td><td class="r">${rp(l.subtotal)}</td></tr>`).join('');
-      document.getElementById('receiptBody').innerHTML =
-        `<table class="receipt-table"><tbody>${rows}</tbody></table>` +
-        `<div class="receipt-total"><span>Total Bayar</span><span>${rp(order.total)}</span></div>` +
-        (order.note?`<p class="muted" style="margin-top:8px">Catatan: ${esc(order.note)}</p>`:'') +
-        `<p class="note">Simulasi struk; pembayaran dilakukan langsung via WhatsApp. Tanpa pajak.</p>`;
-    }
-    simulateBtn.addEventListener('click', ()=>{ if(cart.length===0) return; const order=buildOrder(); renderReceipt(order); receipt.classList.add('open'); receipt.setAttribute('aria-hidden','false'); });
-    document.getElementById('receiptWa').addEventListener('click', ()=>openWhatsApp(buildOrder()));
-    document.getElementById('receiptClose').addEventListener('click', closeReceipt);
-    receipt.addEventListener('click', e=>{ if(e.target===receipt) closeReceipt(); });
-    function closeReceipt(){ receipt.classList.remove('open'); receipt.setAttribute('aria-hidden','true'); }
-
-    /* ---------- toast ---------- */
+    checkoutBtn.addEventListener('click', ()=>{
+      if(cart.length===0) return;
+      const nameEl=document.getElementById('custName');
+      const name=(nameEl.value||'').trim();
+      if(!name){ toast('Nama Pemesan wajib diisi'); nameEl.focus(); return; }
+      openWhatsApp(buildOrder());
+    });
+/* ---------- toast ---------- */
     let toastTimer;
     function toast(text){ const t=document.getElementById('toast'); t.textContent=text; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),1800); }
 
