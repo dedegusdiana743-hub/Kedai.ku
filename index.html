@@ -315,19 +315,19 @@
       'mn-teh-tarik': 'img/teh tarik.png',
       'mn-matcha-latte': 'img/matcha latte.jpg',
       'mn-air-mineral': 'img/air mineral.jpg',
-      'mn-nutri-jeruk-peras': 'img/nutrisari-jeruk.jpg',
-      'mn-nutri-milky-orange': 'img/nutrisari-jeruk.jpg',
-      'mn-nutri-sweet-mango': 'img/nutrisari-kuning.jpg',
-      'mn-nutri-markisa': 'img/nutrisari-kuning.jpg',
-      'mn-nutri-blewah': 'img/nutrisari-kuning.jpg',
-      'mn-nutri-jeruk-nipis': 'img/nutrisari-nipis.jpg'
+      'mn-nutri-jeruk-peras': 'img/nutrisari jeruk peras.jpg',
+      'mn-nutri-milky-orange': 'img/nutrisari milky orange.png',
+      'mn-nutri-sweet-mango': 'img/nutrisari sweat mango.png',
+      'mn-nutri-markisa': 'img/nutrisari markisa.jpg',
+      'mn-nutri-blewah': 'img/nutrisari blewah.png',
+      'mn-nutri-jeruk-nipis': 'img/nutrisari jeruk nipis.png'
     };
     function menuMedia(id, kind, label){
       const src = MENU_IMG[id];
       const fallback = svgFood(kind||'', label||'');
       if(!src) return fallback;
       const fallbackSrc = 'data:image/svg+xml;utf8,' + encodeURIComponent(fallback);
-      return `<img class="card-img" src="${esc(src)}" alt="${esc(label||'')}" loading="lazy" data-fallback="${esc(fallbackSrc)}" onerror="this.onerror=null;this.src=this.dataset.fallback;">`;
+      return `<img class="card-img" src="${esc(src)}" alt="${esc(label||'')}" loading="lazy" style="width: 100%; height: 180px; object-fit: cover;" data-fallback="${esc(fallbackSrc)}" onerror="this.onerror=null;this.src=this.dataset.fallback;">`;
     }
 
 /* ---------- helpers ---------- */
