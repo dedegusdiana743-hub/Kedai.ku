@@ -534,12 +534,34 @@ cartItemsEl.addEventListener('click', e=>{
       window.open(url,'_blank','noopener');
     }
 
+    /* ---------- checkout ke WhatsApp + kosongkan keranjang otomatis ----------
+       Setelah pembeli menekan "Pesan Sekarang" (dan validasi Nama Pembeli serta
+       isi keranjang terpenuhi): buka tautan WhatsApp dengan format pesan yang
+       sudah ada, segera kosongkan keranjang + localStorage, reset UI,
+       tutup drawer, dan tampilkan toast. Meniru alur checkout ShopeeFood. */
+    function clearCartAfterCheckout(){
+      /* kosongkan array data keranjang + hapus/reset data di localStorage */
+      cart = [];
+      try { localStorage.removeItem(CART_KEY); } catch(e){}
+      /* kosongkan input Catatan Tambahan */
+      const noteEl=document.getElementById('custNote');
+      if(noteEl) noteEl.value='';
+      /* perbarui tampilan keranjang kosong + reset indikator #cartCount ke 0 */
+      updateCart();
+      if(cartCountEl) cartCountEl.textContent='0';
+      /* tutup drawer/modal keranjang */
+      closeCart();
+      /* notifikasi toast */
+      toast('Pesanan diteruskan ke WhatsApp. Keranjang telah dikosongkan.');
+    }
+
     checkoutBtn.addEventListener('click', ()=>{
-      if(cart.length===0) return;
+      if(cart.length===0) return;                                                   /* validasi isi keranjang */
       const nameEl=document.getElementById('custName');
       const name=(nameEl.value||'').trim();
-      if(!name){ toast('Nama Pembeli wajib diisi'); nameEl.focus(); return; }
-      openWhatsApp(buildOrder());
+      if(!name){ toast('Nama Pembeli wajib diisi'); nameEl.focus(); return; }      /* validasi Nama Pembeli */
+      openWhatsApp(buildOrder());                                                   /* buka WhatsApp (format pesan tetap) */
+      clearCartAfterCheckout();                                                     /* kosongkan keranjang otomatis */
     });
 /* ---------- toast ---------- */
     let toastTimer;
